@@ -1,0 +1,4704 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Edificios Escolares - UABC</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <style>
+        :root {
+            /* Paleta Principal */
+            --negro: #121212;
+            --negro-claro: #1E1E1E;
+            --verde-oscuro: #2E7D32;
+            --verde-medio: #4CAF50;
+            --verde-claro: #81C784;
+            --amarillo-oscuro: #F57F17;
+            --amarillo-medio: #FFC107;
+            --amarillo-claro: #FFE082;
+            --gris-claro: #E0E0E0;
+            --gris-texto: #BDBDBD;
+            --disponible: #4CAF50;
+            --ocupado: #FFC107;
+            --accesible: #FF9800;
+            --error: #f44336;
+            --virtual: #9c27b0;
+            --blanco: #ffffff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--negro) 0%, var(--verde-oscuro) 100%);
+            min-height: 100vh;
+            color: var(--blanco);
+            overflow-x: hidden;
+        }
+
+        .principal-wrapper {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        .principal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(5px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            color: var(--gris-claro);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+            transition: all 0.3s;
+            display: block;
+        }
+
+        .menu-toggle:hover {
+            color: var(--verde-claro);
+            background-color: rgba(76, 175, 80, 0.1);
+        }
+
+        .header-logos {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-uabc-fca {
+            height: 50px;
+            width: auto;
+        }
+
+        .header-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .system-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--blanco);
+        }
+
+        .faculty-name {
+            font-size: 12px;
+            color: var(--gris-texto);
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--verde-medio);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: white;
+            font-size: 18px;
+        }
+
+        .logout-btn {
+            padding: 8px 16px;
+            background: rgba(79, 209, 197, 0.3);
+            border: 1px solid var(--verde-medio);
+            border-radius: 5px;
+            color: var(--gris-claro);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .logout-btn:hover {
+            background: var(--verde-medio);
+            color: white;
+        }
+
+        .main-layout {
+            flex: 1;
+            display: flex;
+            position: relative;
+        }
+
+        .sidebar {
+            width: 250px;
+            background-color: rgba(30, 30, 30, 0.95);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+            position: fixed;
+            height: 100vh;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .sidebar-logo {
+            width: 120px;
+            height: auto;
+        }
+
+        .sidebar-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--verde-claro);
+            text-align: center;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 20px 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: var(--gris-texto);
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+            cursor: pointer;
+        }
+
+        .sidebar-link:hover {
+            background-color: rgba(76, 175, 80, 0.1);
+            color: var(--gris-claro);
+            border-left-color: var(--verde-medio);
+        }
+
+        .sidebar-link.active {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: var(--verde-claro);
+            border-left-color: var(--verde-medio);
+        }
+
+        .sidebar-link i {
+            width: 24px;
+            font-size: 18px;
+            margin-right: 15px;
+        }
+
+        .sidebar-link span {
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: center;
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 250px;
+            padding: 30px;
+            max-width: calc(100% - 250px);
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-collapsed .sidebar {
+            left: -250px;
+        }
+
+        .sidebar-collapsed .main-content {
+            margin-left: 0;
+            max-width: 100%;
+        }
+
+        #content-section {
+            min-height: 400px;
+        }
+
+        .welcome-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .welcome-title {
+            font-size: 32px;
+            font-weight: 500;
+            margin-bottom: 10px;
+            color: var(--gris-claro);
+            text-shadow: 0 0 10px rgba(3, 169, 244, 0.3);
+        }
+
+        .welcome-subtitle {
+            font-size: 16px;
+            color: var(--gris-texto);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            margin-bottom: 30px;
+        }
+
+        .section-header h1 {
+            font-size: 28px;
+            color: var(--verde-claro);
+            margin-bottom: 10px;
+        }
+
+        .section-header p {
+            color: var(--gris-texto);
+        }
+
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .dashboard-card {
+            background-color: rgba(30, 30, 30, 0.7);
+            border-radius: 12px;
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.3s;
+            border: 1px solid rgba(79, 209, 197, 0.2);
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--verde-oscuro), var(--verde-medio));
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+        }
+
+        .card-content h3 {
+            font-size: 24px;
+            margin-bottom: 5px;
+            color: var(--verde-claro);
+        }
+
+        .card-content p {
+            color: var(--gris-texto);
+            font-size: 14px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid var(--gris-texto);
+            border-radius: 5px;
+            background-color: var(--negro-claro);
+            color: var(--gris-claro);
+            font-size: 14px;
+        }
+
+        .search-bar button {
+            padding: 10px 20px;
+            background: var(--verde-medio);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .search-bar button:hover {
+            background: var(--verde-claro);
+        }
+
+        .filters {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            background: rgba(255, 193, 7, 0.2);
+            border: 1px solid var(--amarillo-medio);
+            border-radius: 5px;
+            color: var(--amarillo-medio);
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: var(--amarillo-medio);
+            color: var(--negro);
+        }
+
+        .buildings-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+
+        .loading-buildings {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+            gap: 15px;
+            color: var(--gris-texto);
+        }
+
+        .building-card {
+            background-color: rgba(30, 30, 30, 0.7);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(79, 209, 197, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .building-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .building-icon {
+            width: 50px;
+            height: 50px;
+            background-color: var(--verde-medio);
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            margin-right: 15px;
+        }
+
+        .building-info h3 {
+            font-size: 24px;
+            font-weight: 500;
+            color: var(--verde-claro);
+            margin-bottom: 5px;
+        }
+
+        .building-info p {
+            color: var(--gris-texto);
+            font-size: 14px;
+        }
+
+        .floor-toggle {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(90deg, var(--verde-oscuro), var(--verde-medio));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .floor-toggle:hover {
+            background: linear-gradient(90deg, var(--verde-medio), var(--verde-claro));
+            transform: translateY(-2px);
+        }
+
+        .floor-toggle i {
+            margin-left: auto;
+            transition: transform 0.3s;
+        }
+
+        .floor-toggle.active i {
+            transform: rotate(180deg);
+        }
+
+        .salon-grid {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 15px;
+            margin-top: 10px;
+            max-height: 0;
+            overflow-x: auto;
+            overflow-y: hidden;
+            transition: all 0.5s ease;
+            padding-bottom: 5px;
+        }
+
+        .salon-grid.active {
+            max-height: 500px;
+        }
+
+        .salon-card {
+            flex: 0 0 auto;
+            width: 150px;
+            background-color: var(--negro-claro);
+            border: 2px solid var(--verde-medio);
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s;
+            cursor: pointer;
+            min-height: 70px;
+            font-size: 16px;
+        }
+
+        .salon-card:hover {
+            transform: scale(1.05) rotate(1deg);
+        }
+
+        .salon-card.disponible {
+            border-color: var(--disponible);
+            background-color: rgba(76, 175, 80, 0.1);
+        }
+
+        .salon-card.ocupado {
+            border-color: var(--ocupado);
+            background-color: rgba(255, 193, 7, 0.1);
+        }
+
+        .salon-card.accesible {
+            border-color: var(--accesible);
+        }
+
+        .users-controls {
+            margin-bottom: 20px;
+        }
+
+        .btn-primary {
+            padding: 10px 20px;
+            background: var(--verde-medio);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: var(--verde-claro);
+        }
+
+        .btn-secondary {
+            padding: 10px 20px;
+            background: transparent;
+            color: var(--gris-claro);
+            border: 1px solid var(--gris-texto);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .users-list-container {
+            background: rgba(30, 30, 30, 0.7);
+            border-radius: 10px;
+            padding: 20px;
+            overflow-x: auto;
+        }
+
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .users-table th {
+            background-color: var(--negro);
+            color: var(--verde-claro);
+            padding: 12px;
+            text-align: left;
+            border-bottom: 2px solid var(--verde-medio);
+        }
+
+        .users-table td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .status-active {
+            color: var(--disponible);
+            font-weight: 600;
+        }
+
+        .status-inactive {
+            color: #f44336;
+            font-weight: 600;
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn-small {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .btn-edit {
+            background-color: var(--amarillo-medio);
+            color: var(--negro);
+        }
+
+        .btn-reset {
+            background-color: var(--verde-medio);
+            color: white;
+        }
+
+        .btn-deactivate {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .btn-activate {
+            background-color: var(--verde-claro);
+            color: white;
+        }
+
+        .settings-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .settings-card {
+            background: rgba(30, 30, 30, 0.7);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid rgba(79, 209, 197, 0.2);
+        }
+
+        .settings-card h3 {
+            color: var(--verde-claro);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .settings-info {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 5px;
+            color: white;
+            font-weight: 500;
+            z-index: 1002;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.3s ease;
+            max-width: 400px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .notification.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background-color: var(--disponible);
+        }
+
+        .notification.info {
+            background-color: var(--verde-medio);
+        }
+
+        .notification.warning {
+            background-color: var(--amarillo-medio);
+            color: var(--negro);
+        }
+
+        .notification.error {
+            background-color: #f44336;
+        }
+
+        .principal-footer {
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .credits {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: var(--gris-texto);
+            font-weight: 500;
+        }
+
+        .lide-logo-footer {
+            height: 30px;
+            width: auto;
+        }
+
+        .lide-text {
+            font-size: 12px;
+            color: var(--gris-texto);
+            font-style: italic;
+        }
+
+        .action-btn {
+            padding: 15px 20px;
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid var(--verde-medio);
+            border-radius: 8px;
+            color: var(--verde-claro);
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .action-btn:hover {
+            background: var(--verde-medio);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .quick-actions h2 {
+            color: var(--verde-claro);
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+
+        .modal-content {
+            background-color: rgba(30, 30, 30, 0.95);
+            margin: 15% auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 500px;
+            color: var(--blanco);
+            position: relative;
+        }
+
+        .close {
+            color: var(--gris-texto);
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: var(--blanco);
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .status-badge.available {
+            background-color: var(--disponible);
+            color: white;
+        }
+
+        .status-badge.occupied {
+            background-color: var(--ocupado);
+            color: var(--negro);
+        }
+
+        .status-badge.accessible {
+            background-color: var(--accesible);
+            color: white;
+        }
+
+        .group-item {
+            padding: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .group-name {
+            font-weight: 600;
+            color: var(--verde-claro);
+        }
+
+        .schedule {
+            font-size: 14px;
+            color: var(--gris-texto);
+            margin-top: 5px;
+        }
+
+        .salon-grid-modal {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .salon-card-modal {
+            background-color: var(--negro);
+            border: 2px solid var(--verde-medio);
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+            transition: all 0.3s;
+            cursor: pointer;
+            min-height: 80px;
+            font-size: 18px;
+            position: relative;
+        }
+
+        .salon-card-modal:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .salon-card-modal.disponible {
+            border-color: var(--disponible);
+            background-color: rgba(76, 175, 80, 0.1);
+        }
+
+        .salon-card-modal.ocupado {
+            border-color: var(--ocupado);
+            background-color: rgba(255, 193, 7, 0.1);
+        }
+
+        .salon-card-modal.accesible {
+            border-color: var(--accesible);
+            background-color: rgba(255, 152, 0, 0.1);
+        }
+
+        .salon-details {
+            margin-top: 20px;
+        }
+
+        .groups-list {
+            margin-top: 20px;
+        }
+
+        .group-schedule {
+            margin-top: 5px;
+            color: var(--gris-texto);
+            font-size: 14px;
+        }
+
+        .schedule-table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        .schedule-table th {
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 12px;
+            text-align: left;
+            color: var(--verde-claro);
+            border-bottom: 1px solid var(--verde-medio);
+        }
+
+        .schedule-table td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .schedule-table tr:hover {
+            background-color: rgba(0, 0, 0, 0.2);
+        }
+
+        .time-slot {
+            font-weight: bold;
+            color: var(--amarillo-claro);
+        }
+
+        .current-time {
+            background-color: rgba(76, 175, 80, 0.2);
+            border-left: 4px solid var(--verde-medio);
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .error-message {
+            text-align: center;
+            padding: 40px;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 10px;
+            margin: 20px;
+        }
+
+        /* Estilos del módulo de asignación */
+        .process-section {
+            background-color: rgba(30, 30, 30, 0.9);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            color: var(--verde-claro);
+            font-size: 1.2em;
+        }
+
+        .file-upload-area {
+            border: 2px dashed var(--verde-medio);
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 15px;
+            color: var(--gris-claro);
+        }
+
+        .file-upload-area:hover {
+            background-color: rgba(76, 175, 80, 0.1);
+        }
+
+        .file-upload-area.dragover {
+            border-color: var(--amarillo-medio);
+            background-color: rgba(255, 193, 7, 0.1);
+        }
+
+        .file-list {
+            margin: 15px 0;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 15px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            margin-bottom: 8px;
+        }
+
+        .file-item.success {
+            border-left: 3px solid var(--disponible);
+        }
+
+        .file-item.error {
+            border-left: 3px solid var(--error);
+        }
+
+        .file-item.processing {
+            border-left: 3px solid var(--amarillo-medio);
+        }
+
+        .progress-container {
+            margin: 20px 0;
+            display: none;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--verde-oscuro), var(--verde-medio));
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            color: var(--gris-texto);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid rgba(76, 175, 80, 0.2);
+        }
+
+        .stat-card.presencial { border-color: var(--disponible); }
+        .stat-card.virtual { border-color: #9c27b0; }
+        .stat-card.laboratorio { border-color: var(--amarillo-medio); }
+        .stat-card.error { border-color: var(--error); }
+        .stat-card.asignada { border-color: var(--verde-claro); }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--verde-claro);
+        }
+
+        .stat-label {
+            color: var(--gris-texto);
+            margin-top: 5px;
+            font-size: 0.9em;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        .results-table th, .results-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .results-table th {
+            background-color: rgba(0, 0, 0, 0.5);
+            color: var(--verde-claro);
+        }
+
+        .results-table tr:hover {
+            background-color: rgba(0, 0, 0, 0.2);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--gris-texto);
+            border-radius: 5px;
+            color: var(--gris-texto);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background-color: var(--verde-medio);
+            color: white;
+            border-color: var(--verde-medio);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .visualization-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .salon-visual {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            border: 2px solid var(--verde-medio);
+        }
+
+        .salon-visual.ocupado { border-color: var(--ocupado); }
+        .salon-visual.disponible { border-color: var(--disponible); }
+
+        .salon-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .salon-name { font-weight: bold; font-size: 1.1em; color: white; }
+        .salon-capacity { color: var(--gris-texto); font-size: 0.9em; }
+
+        .occupation-bar {
+            height: 20px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+
+        .occupation-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--verde-oscuro), var(--verde-medio));
+            transition: width 0.3s;
+        }
+
+        .schedule-timeline {
+            display: flex;
+            gap: 5px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .time-block {
+            padding: 5px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            background-color: rgba(76, 175, 80, 0.2);
+            color: var(--verde-claro);
+        }
+
+        .log-container {
+            background-color: rgba(0, 0, 0, 0.5);
+            border-radius: 8px;
+            padding: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .log-entry.info { color: var(--verde-claro); }
+        .log-entry.success { color: var(--disponible); }
+        .log-entry.error { color: var(--error); }
+        .log-entry.warning { color: var(--amarillo-medio); }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .loading { animation: pulse 1.5s infinite; }
+
+        /* Modal de Grupos Prioritarios */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+
+        .modal-content {
+            background-color: rgba(30, 30, 30, 0.98);
+            margin: 2% auto;
+            padding: 25px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 85vh;
+            overflow-y: auto;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 15px;
+        }
+
+        .modal-header h2 {
+            color: var(--verde-claro);
+            margin: 0;
+        }
+
+        .close-modal {
+            color: var(--gris-texto);
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-modal:hover { color: white; }
+
+        .priority-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 15px 0;
+            padding: 15px;
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            min-height: 60px;
+        }
+
+        .priority-tag {
+            background-color: var(--verde-medio);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .priority-tag button {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .priority-tag button:hover { opacity: 0.8; }
+
+        .group-search {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .group-search input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid var(--gris-texto);
+            border-radius: 5px;
+            background-color: var(--negro-claro);
+            color: var(--blanco);
+            font-size: 14px;
+        }
+
+        .group-search input:focus {
+            outline: none;
+            border-color: var(--verde-medio);
+        }
+
+        .groups-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 8px;
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+
+        .group-btn {
+            padding: 10px 5px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--gris-texto);
+            border-radius: 5px;
+            color: var(--gris-claro);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .group-btn:hover {
+            background-color: rgba(76, 175, 80, 0.2);
+            border-color: var(--verde-medio);
+        }
+
+        .group-btn.selected {
+            background-color: var(--verde-medio);
+            color: white;
+            border-color: var(--verde-medio);
+        }
+
+        .modal-footer {
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .swal-overlay {
+            background-color: rgba(0, 0, 0, 0.7) !important;
+        }
+
+        /* Estilos para la visualización tipo matriz */
+        .salon-matrix-section {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(76, 175, 80, 0.2);
+        }
+
+        .salon-matrix-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .salon-matrix-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--verde-claro);
+        }
+
+        .salon-matrix-info {
+            display: flex;
+            gap: 15px;
+            font-size: 12px;
+            color: var(--gris-texto);
+        }
+
+        .salon-matrix-info span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .legend {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            padding: 10px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--gris-texto);
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .legend-color.assigned { background-color: rgba(76, 175, 80, 0.5); border: 1px solid var(--verde-medio); }
+        .legend-color.priority { background-color: rgba(255, 193, 7, 0.5); border: 1px solid var(--amarillo-medio); }
+        .legend-color.empty { background-color: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); }
+        .legend-color.lunch { background-color: rgba(244, 67, 54, 0.3); border: 1px solid #f44336; }
+
+        @media (max-width: 768px) {
+            .principal-header {
+                padding: 10px 15px;
+            }
+
+            .header-info {
+                display: none;
+            }
+
+            .sidebar {
+                left: -250px;
+                height: 100vh;
+            }
+
+            .sidebar.active {
+                left: 0;
+            }
+
+            .main-content {
+                margin-left: 0;
+                max-width: 100%;
+                padding: 20px;
+            }
+
+            .sidebar-overlay.active {
+                display: block;
+            }
+
+            .user-info span {
+                display: none;
+            }
+
+            .dashboard-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .buildings-container {
+                grid-template-columns: 1fr;
+            }
+
+            .controls {
+                flex-direction: column;
+            }
+
+            .search-bar {
+                min-width: 100%;
+            }
+
+            .users-table {
+                font-size: 12px;
+            }
+
+            .user-actions {
+                flex-direction: column;
+            }
+
+            .btn-small {
+                padding: 3px 6px;
+                font-size: 10px;
+            }
+
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .visualization-grid { grid-template-columns: 1fr; }
+            .modal-content { width: 95%; margin: 5% auto; }
+            .groups-grid { grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); }
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid var(--verde-medio);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-indicator {
+            text-align: center;
+            padding: 40px;
+            color: var(--gris-texto);
+        }
+    </style>
+</head>
+<body>
+    <div class="principal-wrapper">
+        <!-- Overlay para cerrar menú -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Menú lateral -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <img src="https://i.postimg.cc/Znt6wPm1/logo-lide.webp" alt="Logo LIDE" class="sidebar-logo">
+                <span class="sidebar-title">Sistema de Gestión</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#" class="sidebar-link active" onclick="loadContent('inicio')">
+                    <i class="fas fa-home"></i>
+                    <span>Inicio</span>
+                </a>
+                <a href="#" class="sidebar-link" onclick="loadContent('edificios')">
+                    <i class="fas fa-building"></i>
+                    <span>Edificios</span>
+                </a>
+                <a href="#" class="sidebar-link" onclick="loadContent('usuarios')">
+                    <i class="fas fa-users"></i>
+                    <span>Usuarios</span>
+                </a>
+                <a href="#" class="sidebar-link" onclick="loadContent('asignacion')">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    <span>Asignación de Salones</span>
+                </a>
+                <a href="#" class="sidebar-link" onclick="loadContent('configuracion')">
+                    <i class="fas fa-cog"></i>
+                    <span>Configuración</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <small style="color: var(--gris-texto);">Versión 2.0</small>
+            </div>
+        </aside>
+
+        <!-- Contenido principal -->
+        <div class="main-content" id="mainContent">
+            <header class="principal-header"> 
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <div class="header-logos">
+                        <img src="https://i.postimg.cc/905yLP2k/logo-uabc-fca.webp" alt="Logo UABC FCA" class="logo-uabc-fca">
+                    </div>
+                    <div class="header-info">
+                        <div class="system-title">Sistema de Gestión de Edificios</div>
+                        <div class="faculty-name">UABC</div>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <div class="user-info">
+                        <div class="user-avatar" id="userAvatar">U</div>
+                        <span id="userName">Usuario</span>
+                        <button class="logout-btn" id="logoutBtn">Cerrar Sesión</button>
+                    </div>
+                </div>
+            </header>
+
+            <main class="main-container">
+                <!-- Contenido dinámico se cargará aquí -->
+                <div id="content-section">
+                    <!-- Contenido inicial se carga aquí -->
+                </div>
+            </main>
+
+            <footer class="principal-footer">
+                <div class="credits">
+                    <span>Desarrollado por:</span>
+                    <img src="https://i.postimg.cc/Znt6wPm1/logo-lide.webp" alt="Logo LIDE" class="lide-logo-footer">
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Modal para Salones del Piso -->
+    <div id="floorModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeFloorModal()">&times;</span>
+            <h2 class="floor-modal-title" id="floorModalTitle">Salones del Piso</h2>
+            <div id="floorSalonsContainer" class="salon-grid-modal">
+                <!-- Los salones se cargarán aquí dinámicamente -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para Detalles del Salón -->
+    <div id="salonModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeSalonModal()">&times;</span>
+            <h2 id="salonName">Nombre del Salón</h2>
+            <div id="salonStatus"></div>
+            <div id="salonDetails" class="salon-details">
+                <h3>Grupos Asignados</h3>
+                <div id="groupsList" class="groups-list">
+                    <!-- Los grupos se cargarán aquí -->
+                </div>
+
+                <h3 style="margin-top: 25px;">Horario del Salón</h3>
+                <table class="schedule-table" id="scheduleTable">
+                    <thead>
+                        <tr>
+                            <th>Hora</th>
+                            <th>Lunes</th>
+                            <th>Martes</th>
+                            <th>Miércoles</th>
+                            <th>Jueves</th>
+                            <th>Viernes</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleBody">
+                        <!-- Los horarios se cargarán aquí -->
+                    </tbody>
+                </table>
+                <div id="currentStatus"
+                    style="margin-top: 20px; padding: 15px; border-radius: 8px; background-color: rgba(0,0,0,0.2);">
+                    <h4>Estado actual:</h4>
+                    <p id="currentStatusText"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // VARIABLES GLOBALES Y CONFIGURACIÓN
+        // ============================================
+
+        // Configuración de salones por piso
+        const floorSalons = {
+            "D1": ["D101", "D102", "D103", "D104", "D105", "D106"],
+            "D2": ["D201", "D202", "D203", "D204", "D205", "D206"],
+            "D3": ["D301", "D302", "D303", "D304", "D305", "D306"],
+            "D4": ["D401", "D402", "D403", "D404", "D405", "D406"],
+            "E1": ["E101", "E102", "E103", "E104", "E105", "E106"],
+            "E2": ["E201", "E202", "E203", "E204", "E205", "E206"],
+            "E3": ["E301", "E302", "E303", "E304", "E305", "E306"],
+            "E4": ["E401", "E402", "E403", "E404", "E405"],
+            "F1": ["F101", "F102", "F103", "F104"],
+            "F2": ["F201", "F202", "F203", "F204"],
+            "F3": ["F301", "F302", "F303", "F304"],
+            "F4": ["F401", "F402", "F403", "F404"]
+        };
+
+        // Datos de salones con horarios y grupos
+        const salonData = {
+            "D101": {
+                status: "disponible",
+                groups: [
+                    { name: "Matemáticas I", code: "200", schedule: "Lunes 7:00-9:00", teacher: "Dr. Pérez" },
+                    { name: "Cálculo", code: "200", schedule: "Miércoles 9:00-11:00", teacher: "Mtra. López" }
+                ],
+                schedule: {
+                    "07:00-09:00": ["Matemáticas I", "", "", "", ""],
+                    "09:00-11:00": ["", "Cálculo", "", "", ""],
+                    "11:00-13:00": ["", "", "", "", ""],
+                    "13:00-14:00": ["Comida", "Comida", "Comida", "Comida", "Comida"],
+                    "14:00-16:00": ["", "", "", "", ""],
+                    "16:00-18:00": ["", "", "", "", ""],
+                    "18:00-20:00": ["", "", "", "", ""],
+                    "20:00-22:00": ["", "", "", "", ""]
+                }
+            },
+            "D102": {
+                status: "ocupado",
+                groups: [
+                    { name: "Física I", code: "200", schedule: "Lunes-Viernes 9:00-11:00", teacher: "Dr. Martínez" }
+                ],
+                schedule: {
+                    "07:00-09:00": ["", "", "", "", ""],
+                    "09:00-11:00": ["Física I", "Física I", "Física I", "Física I", "Física I"],
+                    "11:00-13:00": ["", "", "", "", ""],
+                    "13:00-14:00": ["Comida", "Comida", "Comida", "Comida", "Comida"],
+                    "14:00-16:00": ["", "", "", "", ""],
+                    "16:00-18:00": ["", "", "", "", ""],
+                    "18:00-20:00": ["", "", "", "", ""],
+                    "20:00-22:00": ["", "", "", "", ""]
+                }
+            },
+            "D103": {
+                status: "disponible",
+                groups: [],
+                schedule: {
+                    "07:00-09:00": ["", "", "", "", ""],
+                    "09:00-11:00": ["", "", "", "", ""],
+                    "11:00-13:00": ["", "", "", "", ""],
+                    "13:00-14:00": ["Comida", "Comida", "Comida", "Comida", "Comida"],
+                    "14:00-16:00": ["", "", "", "", ""],
+                    "16:00-18:00": ["", "", "", "", ""],
+                    "18:00-20:00": ["", "", "", "", ""],
+                    "20:00-22:00": ["", "", "", "", ""]
+                }
+            },
+            "D104": {
+                status: "accesible",
+                groups: [
+                    { name: "Química", code: "300", schedule: "Martes 14:00-16:00", teacher: "Mtra. González" }
+                ],
+                schedule: {
+                    "07:00-09:00": ["", "", "", "", ""],
+                    "09:00-11:00": ["", "", "", "", ""],
+                    "11:00-13:00": ["", "", "", "", ""],
+                    "13:00-14:00": ["Comida", "Comida", "Comida", "Comida", "Comida"],
+                    "14:00-16:00": ["", "Química", "", "", ""],
+                    "16:00-18:00": ["", "", "", "", ""],
+                    "18:00-20:00": ["", "", "", "", ""],
+                    "20:00-22:00": ["", "", "", "", ""]
+                }
+            },
+            "D105": {
+                status: "disponible",
+                groups: [],
+                schedule: {
+                    "07:00-09:00": ["", "", "", "", ""],
+                    "09:00-11:00": ["", "", "", "", ""],
+                    "11:00-13:00": ["", "", "", "", ""],
+                    "13:00-14:00": ["Comida", "Comida", "Comida", "Comida", "Comida"],
+                    "14:00-16:00": ["", "", "", "", ""],
+                    "16:00-18:00": ["", "", "", "", ""],
+                    "18:00-20:00": ["", "", "", "", ""],
+                    "20:00-22:00": ["", "", "", "", ""]
+                }
+            },
+            "D106": {
+                status: "ocupado",
+                groups: [
+                    { name: "Programación", code: "400", schedule: "Lunes-Miércoles 16:00-18:00", teacher: "Ing. Rodríguez" }
+                ],
+                schedule: {
+                    "07:00-09:00": ["", "", "", "", ""],
+                    "09:00-11:00": ["", "", "", "", ""],
+                    "11:00-13:00": ["", "", "", "", ""],
+                    "13:00-14:00": ["Comida", "Comida", "Comida", "Comida", "Comida"],
+                    "14:00-16:00": ["", "", "", "", ""],
+                    "16:00-18:00": ["Programación", "", "Programación", "", ""],
+                    "18:00-20:00": ["", "", "", "", ""],
+                    "20:00-22:00": ["", "", "", "", ""]
+                }
+            }
+        };
+
+        // Variables globales para el sistema de asignación
+        let sistema = null;
+        let archivosSeleccionados = [];
+        let gruposDetectados = [];
+        let gruposPrioritarios = new Set();
+        const DIAS_ORDEN = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+
+        const CONFIG_EDIFICIOS = {
+            'D': { pisos: 4, salonesPorPiso: [6, 6, 6, 6] },
+            'E': { pisos: 4, salonesPorPiso: [6, 6, 6, 5] },
+            'F': { pisos: 4, salonesPorPiso: [4, 4, 4, 4] }
+        };
+
+        const MATERIAS_LABORATORIO = {
+            'TroncoComun': { 1: ["38973"], 2: ["38982"] },
+            'LIN': {
+                3: ["38984", "39038", "39039", "39040", "39041", "39042"],
+                4: ["39043", "39044", "39047", "50600", "50601"],
+                5: ["39048", "39049", "39050", "39051", "39058"],
+                6: ["39056", "39052", "13595"],
+                7: ["39060", "39062", "39061", "39063", "50602"],
+                8: ["39067", "39068", "39076", "39083", "39088"]
+            },
+            'LC': { 6: ["39025"], 7: ["39009"], 8: ["39014"] },
+            'LAE': { 4: ["40309"] }
+        };
+
+        // Variables globales para persistencia y filtros
+        // Función para guardar filtros actuales
+        function guardarFiltros() {
+            const filtros = {
+                currentFilter: currentFilter,
+                edificioFilter: edificioFilter,
+                pisoFilter: pisoFilter,
+                grupoSearchTerm: grupoSearchTerm
+            };
+            try {
+                localStorage.setItem('filtrosVisualizador', JSON.stringify(filtros));
+            } catch (error) {
+                console.error('Error al guardar filtros:', error);
+            }
+        }
+
+        // Función para cargar filtros guardados
+        function cargarFiltros() {
+            try {
+                const filtrosGuardados = localStorage.getItem('filtrosVisualizador');
+                if (filtrosGuardados) {
+                    const filtros = JSON.parse(filtrosGuardados);
+                    currentFilter = filtros.currentFilter || 'all';
+                    edificioFilter = filtros.edificioFilter || null;
+                    pisoFilter = filtros.pisoFilter || null;
+                    grupoSearchTerm = filtros.grupoSearchTerm || null;
+                    
+                    // Aplicar filtros cargados a la UI
+                    if (grupoSearchTerm) {
+                        const searchInput = document.getElementById('searchInput');
+                        if (searchInput) {
+                            searchInput.value = grupoSearchTerm;
+                        }
+                    }
+                    
+                    if (edificioFilter) {
+                        aplicarFiltroEdificio(edificioFilter);
+                    }
+                    
+                    return true;
+                }
+            } catch (error) {
+                console.error('Error al cargar filtros:', error);
+            }
+            return false;
+        }
+
+        // Función para aplicar filtro por edificio
+        function aplicarFiltroEdificio(edificio) {
+            edificioFilter = edificio;
+            currentFilter = 'building';
+            guardarFiltros();
+            
+            // Actualizar botones de filtro
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            const edificioBtn = document.querySelector(`.filter-btn[data-edificio="${edificio}"]`);
+            if (edificioBtn) {
+                edificioBtn.classList.add('active');
+            }
+            
+            showNotification(`Filtrando por edificio ${edificio}`, 'info');
+        }
+
+        // Función para aplicar filtro por piso
+        function aplicarFiltroPiso(piso) {
+            pisoFilter = piso;
+            currentFilter = 'floor';
+            guardarFiltros();
+            
+            showNotification(`Filtrando por piso ${piso}`, 'info');
+        }
+
+        // Función para buscar grupo
+        function buscarGrupoEnHorarios(termino) {
+            grupoSearchTerm = termino;
+            guardarFiltros();
+            
+            if (!termino || termino.trim() === '') {
+                showNotification('Ingresa un término de búsqueda', 'warning');
+                return;
+            }
+
+            const datos = cargarDatosAsignacion();
+            if (!datos || !datos.asignaciones) {
+                showNotification('No hay horarios guardados para buscar', 'warning');
+                return;
+            }
+
+            // Buscar en asignaciones
+            const resultados = datos.asignaciones.filter(asignacion => {
+                if (!asignacion.clase) return false;
+                return asignacion.clase.grupoId?.toLowerCase().includes(termino.toLowerCase()) ||
+                       asignacion.clase.nombreAsignatura?.toLowerCase().includes(termino.toLowerCase()) ||
+                       asignacion.clase.maestro?.toLowerCase().includes(termino.toLowerCase());
+            });
+
+            if (resultados.length > 0) {
+                showNotification(`Se encontraron ${resultados.length} resultados para "${termino}"`, 'success');
+                return resultados;
+            } else {
+                showNotification(`No se encontraron resultados para "${termino}"`, 'warning');
+                return [];
+            }
+        }
+        let edificioFilter = null;
+        let pisoFilter = null;
+        let grupoSearchTerm = null;
+
+        // ============================================
+        // CLASES DEL SISTEMA DE ASIGNACIÓN
+        // ============================================
+
+        class Salon {
+            constructor(id, edificio, piso, capacidad, accesible = false) {
+                this.id = id;
+                this.edificio = edificio;
+                this.piso = piso;
+                this.capacidad = capacidad;
+                this.accesible = accesible;
+                this.horariosOcupados = [];
+                this.asignacionesBloques = [];
+                this.grupoAsignadoFijo = null;
+            }
+
+            estaDisponible(horario, dia) {
+                return !this.horariosOcupados.some(h =>
+                    h.dia === dia && this.horariosSeSuperponen(h.horario, horario)
+                );
+            }
+
+            horariosSeSuperponen(horario1, horario2) {
+                const inicio1 = this.convertirHoraAMinutos(horario1.horaInicio);
+                const fin1 = this.convertirHoraAMinutos(horario1.horaFin);
+                const inicio2 = this.convertirHoraAMinutos(horario2.horaInicio);
+                const fin2 = this.convertirHoraAMinutos(horario2.horaFin);
+                return inicio1 < fin2 && fin1 > inicio2;
+            }
+
+            convertirHoraAMinutos(hora) {
+                const [horas, minutos] = hora.split(':').map(Number);
+                return horas * 60 + minutos;
+            }
+
+            agregarHorarioOcupado(dia, horario, grupoId) {
+                const existe = this.horariosOcupados.some(h =>
+                    h.dia === dia &&
+                    h.horario.horaInicio === horario.horaInicio &&
+                    h.horario.horaFin === horario.horaFin
+                );
+                if (!existe) {
+                    this.horariosOcupados.push({ dia, horario, grupoId });
+                }
+            }
+
+            ocupar(dia, horario, grupoId) {
+                this.agregarHorarioOcupado(dia, horario, grupoId);
+            }
+        }
+
+        class Grupo {
+            constructor(id, carrera, semestre, numero, cantidadAlumnos) {
+                this.id = id;
+                this.carrera = carrera;
+                this.semestre = semestre;
+                this.numero = numero;
+                this.cantidadAlumnos = cantidadAlumnos;
+                this.salonAsignado = null;
+            }
+        }
+
+        class Horario {
+            constructor(horaInicio, horaFin) {
+                this.horaInicio = horaInicio;
+                this.horaFin = horaFin;
+            }
+        }
+
+        class Clase {
+            constructor(datos) {
+                this.idUnico = datos.id_unico;
+                this.codigoAsignatura = datos.codigo_asignatura;
+                this.nombreAsignatura = datos.nombre_asignatura;
+                this.maestro = datos.maestro;
+                this.edificioActual = datos.edificio;
+                this.salonActual = datos.salon;
+                this.capacidadRequerida = parseInt(datos.capacidad);
+                this.grupoId = datos.grupo;
+                this.diaSemana = datos.dia_semana;
+                this.horaInicio = datos.hora_inicio;
+                this.horaFin = datos.hora_fin;
+                this.duracionMin = parseInt(datos.duracion_min);
+                this.modalidad = datos.modalidad;
+                this.tipo = datos.tipo;
+                this.extraerInfoGrupo();
+            }
+
+            extraerInfoGrupo() {
+                if (this.grupoId && this.grupoId !== 'VIR' && this.grupoId.length >= 3) {
+                    const mapaCarrera = { '2': 200, '3': 300, '4': 400, '5': 500, '6': 600, '9': 900 };
+                    this.carrera = mapaCarrera[this.grupoId[0]] || parseInt(this.grupoId[0]) * 100;
+                    const s = parseInt(this.grupoId[1]);
+                    const n = parseInt(this.grupoId[2]);
+                    this.semestre = Number.isInteger(s) ? s : null;
+                    this.numeroGrupo = Number.isInteger(n) ? n : null;
+                } else {
+                    this.carrera = null;
+                    this.semestre = null;
+                    this.numeroGrupo = null;
+                }
+            }
+        }
+
+        class SistemaAsignacion {
+            constructor() {
+                this.salones = [];
+                this.grupos = new Map();
+                this.clases = [];
+                this.asignaciones = [];
+                this.errores = [];
+                this.clasesLaboratorio = [];
+                this.clasesVirtuales = [];
+                this.clasesPorGrupoDia = new Map();
+                this.gruposDivididos = new Map();
+                this.inicializarSalones();
+            }
+
+            inicializarSalones() {
+                for (const [edificio, config] of Object.entries(CONFIG_EDIFICIOS)) {
+                    const { pisos, salonesPorPiso } = config;
+                    for (let piso = 1; piso <= pisos; piso++) {
+                        const cantidad = salonesPorPiso[piso - 1];
+                        for (let i = 1; i <= cantidad; i++) {
+                            const id = `${edificio}-${piso}${i.toString().padStart(2, '0')}`;
+                            const accesible = piso === 1;
+                            this.salones.push(new Salon(id, edificio, piso, 40, accesible));
+                        }
+                    }
+                }
+            }
+
+            esMateriaLaboratorio(clase) {
+                if (!clase.semestre) return null;
+                if (MATERIAS_LABORATORIO.TroncoComun[clase.semestre]?.includes(clase.codigoAsignatura)) return 'Tronco Común';
+                if (MATERIAS_LABORATORIO.LIN[clase.semestre]?.includes(clase.codigoAsignatura)) return 'LIN';
+                if (MATERIAS_LABORATORIO.LC[clase.semestre]?.includes(clase.codigoAsignatura)) return 'LC';
+                if (MATERIAS_LABORATORIO.LAE[clase.semestre]?.includes(clase.codigoAsignatura)) return 'LAE';
+                return null;
+            }
+
+            procesarClase(clase) {
+                const tipoLaboratorio = this.esMateriaLaboratorio(clase);
+                if (tipoLaboratorio) {
+                    this.clasesLaboratorio.push({ clase, tipo: tipoLaboratorio });
+                } else if (clase.modalidad === 'Virtual') {
+                    this.clasesVirtuales.push({ clase, mensaje: 'Clase virtual' });
+                } else {
+                    this.clases.push(clase);
+                    if (!this.grupos.has(clase.grupoId)) {
+                        this.grupos.set(clase.grupoId, new Grupo(
+                            clase.grupoId, clase.carrera, clase.semestre,
+                            clase.numeroGrupo, clase.capacidadRequerida
+                        ));
+                    } else {
+                        const grupo = this.grupos.get(clase.grupoId);
+                        if (clase.capacidadRequerida > grupo.cantidadAlumnos) {
+                            grupo.cantidadAlumnos = clase.capacidadRequerida;
+                        }
+                    }
+                }
+            }
+
+            generarReporte() {
+                return {
+                    resumen: {
+                        totalClases: this.clases.length + this.clasesVirtuales.length + this.clasesLaboratorio.length,
+                        clasesPresenciales: this.clases.length,
+                        clasesVirtuales: this.clasesVirtuales.length,
+                        clasesLaboratorio: this.clasesLaboratorio.length,
+                        asignadas: this.asignaciones.length,
+                        errores: this.errores.length,
+                        gruposDivididos: this.gruposDivididos.size
+                    },
+                    asignaciones: this.asignaciones,
+                    errores: this.errores,
+                    laboratorio: this.clasesLaboratorio,
+                    virtuales: this.clasesVirtuales,
+                    gruposDivididos: Array.from(this.gruposDivididos.entries())
+                };
+            }
+        }
+
+        class AsignadorAutomatico {
+            constructor(sistema, gruposPrioritarios = []) {
+                this.sistema = sistema;
+                this.gruposPrioritarios = Array.isArray(gruposPrioritarios) ? gruposPrioritarios : [];
+            }
+
+            asignarSalones() {
+                const gruposUnicos = this.obtenerGruposOrdenadosPorPrioridad();
+                for (const grupoId of gruposUnicos) {
+                    const grupo = this.sistema.grupos.get(grupoId);
+                    const horariosOcupados = this.calcularHorariosOcupadosPorGrupo(grupoId);
+                    if (horariosOcupados.length === 0) continue;
+
+                    let salon = this.buscarSalonDisponibleParaHorarios(grupo, horariosOcupados);
+                    if (salon) {
+                        this.asignarSalonAGrupo(grupo, salon, horariosOcupados);
+                    } else {
+                        const salonExhaustivo = this.buscarSalonExhaustivoParaSemanaCompleta(grupo, horariosOcupados);
+                        if (salonExhaustivo) {
+                            this.asignarSalonAGrupo(grupo, salonExhaustivo, horariosOcupados);
+                        } else {
+                            const asignacionDividida = this.intentarAsignacionDividida(grupo, horariosOcupados);
+                            if (!asignacionDividida) {
+                                const clasesGrupo = this.sistema.clases.filter(c => c.grupoId === grupoId);
+                                clasesGrupo.forEach(clase => {
+                                    this.sistema.errores.push({ clase, mensaje: 'No hay salones disponibles' });
+                                });
+                            }
+                        }
+                    }
+                }
+
+                this.sistema.clasesLaboratorio.forEach(item => {
+                    this.sistema.asignaciones.push({
+                        clase: item.clase,
+                        salon: null,
+                        bloque: 'Laboratorio',
+                        mensaje: `Laboratorio: ${item.tipo}`
+                    });
+                });
+            }
+
+            obtenerGruposOrdenadosPorPrioridad() {
+                const gruposUnicos = Array.from(new Set(this.sistema.clases.map(clase => clase.grupoId)));
+                return gruposUnicos.sort((a, b) => {
+                    const aTemprano = this.grupoTieneHorarioTemprano(a);
+                    const bTemprano = this.grupoTieneHorarioTemprano(b);
+                    if (aTemprano && !bTemprano) return -1;
+                    if (!aTemprano && bTemprano) return 1;
+
+                    const aPrioritario = this.gruposPrioritarios.includes(a);
+                    const bPrioritario = this.gruposPrioritarios.includes(b);
+                    if (aPrioritario && !bPrioritario) return -1;
+                    if (!aPrioritario && bPrioritario) return 1;
+
+                    const grupoA = this.sistema.grupos.get(a);
+                    const grupoB = this.sistema.grupos.get(b);
+                    if (grupoA && grupoB && grupoA.semestre !== grupoB.semestre) {
+                        return grupoA.semestre - grupoB.semestre;
+                    }
+                    return a.localeCompare(b);
+                });
+            }
+
+            grupoTieneHorarioTemprano(grupoId) {
+                const clasesGrupo = this.sistema.clases.filter(c => c.grupoId === grupoId);
+                return clasesGrupo.some(clase => ['07:00', '08:00', '09:00'].includes(clase.horaInicio));
+            }
+
+            calcularHorariosOcupadosPorGrupo(grupoId) {
+                const clasesPresenciales = this.sistema.clases.filter(c => c.grupoId === grupoId);
+                const horariosOcupados = [];
+                clasesPresenciales.forEach(clase => {
+                    horariosOcupados.push({ dia: clase.diaSemana, horario: new Horario(clase.horaInicio, clase.horaFin) });
+                });
+                return horariosOcupados;
+            }
+
+            buscarSalonDisponibleParaHorarios(grupo, horariosOcupados) {
+                let salonesCandidatos = this.sistema.salones.filter(salon => {
+                    for (const horarioInfo of horariosOcupados) {
+                        if (!this.salonDisponibleEnBloque(salon, grupo, horarioInfo.horario, horarioInfo.dia)) {
+                            return false;
+                        }
+                    }
+                    return true;
+                });
+
+                if (salonesCandidatos.length === 0) return null;
+
+                // Si es grupo prioritario, priorizar salones del piso 1
+                if (this.gruposPrioritarios.includes(grupo.id)) {
+                    const salonesPiso1 = salonesCandidatos.filter(s => s.piso === 1);
+                    if (salonesPiso1.length > 0) {
+                        salonesCandidatos = salonesPiso1;
+                    }
+                }
+
+                salonesCandidatos.sort((a, b) => {
+                    const ajusteA = Math.abs(a.capacidad - grupo.cantidadAlumnos);
+                    const ajusteB = Math.abs(b.capacidad - grupo.cantidadAlumnos);
+                    if (ajusteA !== ajusteB) return ajusteA - ajusteB;
+                    return a.piso - b.piso;
+                });
+
+                return salonesCandidatos[0];
+            }
+
+            buscarSalonExhaustivoParaSemanaCompleta(grupo, horariosOcupados) {
+                return this.buscarSalonDisponibleParaHorarios(grupo, horariosOcupados);
+            }
+
+            salonDisponibleEnBloque(salon, grupo, horario, dia) {
+                if (salon.capacidad < grupo.cantidadAlumnos) return false;
+                return salon.estaDisponible(horario, dia);
+            }
+
+            asignarSalonAGrupo(grupo, salon, horariosOcupados) {
+                const diasHorarios = new Set(horariosOcupados.map(h => h.dia));
+                const clasesGrupo = this.sistema.clases.filter(c => c.grupoId === grupo.id && diasHorarios.has(c.diaSemana));
+
+                clasesGrupo.forEach(clase => {
+                    clase.salonActual = salon.id;
+                    clase.edificioActual = salon.edificio;
+                    this.sistema.asignaciones.push({
+                        clase,
+                        salon,
+                        bloque: 'Asignado',
+                        mensaje: `${clase.nombreAsignatura} en ${salon.id}`
+                    });
+                });
+
+                horariosOcupados.forEach(horarioInfo => {
+                    salon.ocupar(horarioInfo.dia, horarioInfo.horario, grupo.id);
+                });
+                salon.grupoAsignadoFijo = grupo.id;
+            }
+
+            intentarAsignacionDividida(grupo, horariosOcupados) {
+                const diasUnicos = [...new Set(horariosOcupados.map(h => h.dia))].sort();
+                if (diasUnicos.length < 2) return false;
+
+                const puntoDivision = Math.floor(diasUnicos.length / 2);
+                const diasPrimera = diasUnicos.slice(0, puntoDivision);
+                const diasSegunda = diasUnicos.slice(puntoDivision);
+
+                const horariosPrimera = horariosOcupados.filter(h => diasPrimera.includes(h.dia));
+                const horariosSegunda = horariosOcupados.filter(h => diasSegunda.includes(h.dia));
+
+                const salonPrimera = this.buscarSalonDisponibleParaHorarios(grupo, horariosPrimera);
+                const salonSegunda = this.buscarSalonDisponibleParaHorarios(grupo, horariosSegunda);
+
+                if (salonPrimera && salonSegunda) {
+                    this.asignarSalonAGrupo(grupo, salonPrimera, horariosPrimera);
+                    this.asignarSalonAGrupo(grupo, salonSegunda, horariosSegunda);
+                    this.sistema.gruposDivididos.set(grupo.id, {
+                        salones: [salonPrimera, salonSegunda],
+                        dias: { [salonPrimera.id]: diasPrimera, [salonSegunda.id]: diasSegunda }
+                    });
+                    return true;
+                }
+                return false;
+            }
+        }
+
+        // ============================================
+        // FUNCIONES DE PERSISTENCIA
+        // ============================================
+
+        // Función para guardar datos de asignación en localStorage
+        function guardarDatosAsignacion() {
+            if (!sistema) return;
+
+            const datosAGuardar = {
+                asignaciones: sistema.asignaciones,
+                errores: sistema.errores,
+                gruposPrioritarios: Array.from(gruposPrioritarios),
+                gruposDivididos: sistema.gruposDivididos,
+                salones: sistema.salones.map(salon => ({
+                    id: salon.id,
+                    edificio: salon.edificio,
+                    piso: salon.piso,
+                    capacidad: salon.capacidad,
+                    accesible: salon.accesible,
+                    horariosOcupados: salon.horariosOcupados,
+                    grupoAsignadoFijo: salon.grupoAsignadoFijo
+                })),
+                filtros: {
+                    currentFilter: currentFilter
+                },
+                timestamp: new Date().toISOString(),
+                version: '1.0'
+            };
+
+            try {
+                localStorage.setItem('datosAsignacionSalones', JSON.stringify(datosAGuardar));
+                console.log('Datos de asignación guardados exitosamente');
+            } catch (error) {
+                console.error('Error al guardar datos:', error);
+                showNotification('Error al guardar datos de asignación', 'error');
+            }
+        }
+
+        // Función para cargar datos de asignación desde localStorage
+        function cargarDatosAsignacion() {
+            try {
+                const datosGuardados = localStorage.getItem('datosAsignacionSalones');
+                if (!datosGuardados) return null;
+
+                const datos = JSON.parse(datosGuardados);
+
+                // Validar versión
+                if (!datos.version || datos.version !== '1.0') {
+                    console.warn('Versión de datos incompatible, ignorando datos guardados');
+                    return null;
+                }
+
+                return datos;
+            } catch (error) {
+                console.error('Error al cargar datos:', error);
+                showNotification('Error al cargar datos guardados', 'error');
+                return null;
+            }
+        }
+
+        // Función para verificar si hay datos guardados
+        function hayDatosGuardados() {
+            return localStorage.getItem('datosAsignacionSalones') !== null;
+        }
+
+        // Función para limpiar datos guardados (solo para desarrollo/debugging)
+        function limpiarDatosGuardados() {
+            localStorage.removeItem('datosAsignacionSalones');
+            showNotification('Datos guardados eliminados', 'info');
+        }
+
+        // ============================================
+        // FUNCIONES PRINCIPALES
+        // ============================================
+
+        // Verificar sesión al cargar la página
+        if (!localStorage.getItem('sessionToken')) {
+            window.location.href = 'Index.html';
+        }
+
+        // Configurar logout
+        const logoutBtn = document.getElementById('logoutBtn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', function() {
+                localStorage.removeItem('sessionToken');
+                localStorage.removeItem('userName');
+                localStorage.removeItem('userRole');
+                localStorage.removeItem('userIsAdmin');
+                window.location.href = 'Index.html';
+            });
+        }
+
+        // Inicializar la página cuando se carga
+        document.addEventListener("DOMContentLoaded", function() {
+            if (!isInitialized) {
+                initializePage();
+                isInitialized = true;
+            }
+        });
+
+        // Inicializar la página
+        function initializePage() {
+            // Inicializar datos de salones
+            initializeSalonData();
+
+            // Configurar eventos básicos
+            setupBasicEvents();
+
+            // Configurar el menú lateral
+            setupMenuToggle();
+
+            // Iniciar con sidebar colapsado
+            document.body.classList.add('sidebar-collapsed');
+
+            // Establecer ícono inicial del menú
+            const menuToggle = document.getElementById('menuToggle');
+            if (menuToggle) {
+                const icon = menuToggle.querySelector('i');
+                if (icon) {
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                }
+            }
+
+            // Mostrar contenido inicial
+            loadHomeContent();
+
+            // Aplicar permisos de usuario
+            applyUserPermissions();
+
+            // Mostrar notificación de bienvenida
+            setTimeout(() => {
+                showNotification('¡Bienvenido al sistema de gestión de edificios!', 'info');
+            }, 1000);
+        }
+
+        // Configurar el toggle del menú
+        function setupMenuToggle() {
+            const menuToggle = document.getElementById('menuToggle');
+            const sidebar = document.getElementById('sidebar');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+            if (menuToggle && sidebar && sidebarOverlay) {
+                menuToggle.addEventListener('click', function() {
+                    if (window.innerWidth <= 768) {
+                        // Comportamiento móvil
+                        sidebar.classList.toggle('active');
+                        sidebarOverlay.classList.toggle('active');
+                    } else {
+                        // Comportamiento desktop - menú hamburguesa
+                        document.body.classList.toggle('sidebar-collapsed');
+                    }
+
+                    // Cambiar el ícono del botón
+                    const icon = menuToggle.querySelector('i');
+                    if ((window.innerWidth <= 768 && sidebar.classList.contains('active')) ||
+                        (window.innerWidth > 768 && !document.body.classList.contains('sidebar-collapsed'))) {
+                        icon.classList.remove('fa-bars');
+                        icon.classList.add('fa-times');
+                    } else {
+                        icon.classList.remove('fa-times');
+                        icon.classList.add('fa-bars');
+                    }
+                });
+
+                // Cerrar menú al hacer clic en el overlay (solo móvil)
+                if (sidebarOverlay) {
+                    sidebarOverlay.addEventListener('click', function() {
+                        sidebar.classList.remove('active');
+                        sidebarOverlay.classList.remove('active');
+
+                        // Restaurar ícono
+                        const icon = menuToggle.querySelector('i');
+                        icon.classList.remove('fa-times');
+                        icon.classList.add('fa-bars');
+                    });
+                }
+
+                // Cerrar menú al hacer clic en un enlace del menú (solo móvil)
+                document.querySelectorAll('.sidebar-link').forEach(link => {
+                    link.addEventListener('click', function() {
+                        if (window.innerWidth <= 768) {
+                            sidebar.classList.remove('active');
+                            sidebarOverlay.classList.remove('active');
+
+                            // Restaurar ícono
+                            const icon = menuToggle.querySelector('i');
+                            icon.classList.remove('fa-times');
+                            icon.classList.add('fa-bars');
+                        }
+                    });
+                });
+            }
+        }
+
+        // Inicializar datos de salones que no están en salonData
+        function initializeSalonData() {
+            const salonCards = document.querySelectorAll('.salon-card');
+            salonCards.forEach(card => {
+                const salonId = card.textContent.trim();
+                if (!salonData[salonId]) {
+                    // Determinar estado basado en las clases del elemento
+                    let status = "disponible";
+                    if (card.classList.contains('ocupado')) {
+                        status = "ocupado";
+                    } else if (card.classList.contains('accesible')) {
+                        status = "accesible";
+                    }
+                    
+                    salonData[salonId] = {
+                        status: status,
+                        groups: []
+                    };
+                }
+            });
+        }
+
+        // Configurar eventos básicos
+        function setupBasicEvents() {
+            // Manejo del input de búsqueda
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter' && typeof searchSalons === 'function') {
+                        searchSalons();
+                    }
+                });
+            }
+        }
+
+        // ============================================
+        // FUNCIONES DE CARGA DE CONTENIDO
+        // ============================================
+
+        // Función principal para cargar contenido según la sección
+        function loadContent(section) {
+            const contentSection = document.getElementById('content-section');
+            if (!contentSection) return;
+
+            // Set active link
+            document.querySelectorAll('.sidebar-link').forEach(link => link.classList.remove('active'));
+            const activeLink = document.querySelector(`.sidebar-link[onclick*="loadContent('${section}')"]`);
+            if (activeLink) activeLink.classList.add('active');
+
+            if (section === 'inicio') {
+                loadHomeContent();
+            } else if (section === 'edificios') {
+                loadBuildingsContent();
+            } else if (section === 'usuarios') {
+                loadUsersContent();
+            } else if (section === 'asignacion') {
+                loadAsignacionContent();
+            } else if (section === 'configuracion') {
+                loadSettingsContent();
+            }
+
+            // Cerrar sidebar en móviles
+            if (window.innerWidth <= 768) {
+                const sidebar = document.getElementById('sidebar');
+                const sidebarOverlay = document.getElementById('sidebarOverlay');
+                const menuToggle = document.getElementById('menuToggle');
+
+                if (sidebar && sidebarOverlay && menuToggle) {
+                    sidebar.classList.remove('active');
+                    sidebarOverlay.classList.remove('active');
+
+                    const icon = menuToggle.querySelector('i');
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                }
+            }
+        }
+
+        // Función para cargar el contenido de inicio
+        function loadHomeContent() {
+            const contentSection = document.getElementById('content-section');
+            if (!contentSection) return;
+            
+            contentSection.innerHTML = `
+                <div class="welcome-section">
+                    <h1 class="welcome-title">Bienvenido al Sistema de Gestión</h1>
+                    <p class="welcome-subtitle">Universidad Autónoma de Baja California</p>
+                </div>
+                
+                <div class="dashboard-cards">
+                    <div class="dashboard-card">
+                        <div class="card-icon">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <div class="card-content">
+                            <h3>3 Edificios</h3>
+                            <p>Disponibles para gestión</p>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-card">
+                        <div class="card-icon">
+                            <i class="fas fa-door-open"></i>
+                        </div>
+                        <div class="card-content">
+                            <h3>63 Salones</h3>
+                            <p>Total en el sistema</p>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-card">
+                        <div class="card-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="card-content">
+                            <h3 id="totalUsers">Cargando...</h3>
+                            <p>Usuarios registrados</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="quick-actions">
+                    <h2>Acciones Rápidas</h2>
+                    <div class="actions-grid">
+                        <button class="action-btn" onclick="loadBuildingsContent()">
+                            <i class="fas fa-search"></i>
+                            <span>Buscar Salón</span>
+                        </button>
+                        <button class="action-btn" onclick="loadUsersContent()" id="manageUsersBtn">
+                            <i class="fas fa-user-plus"></i>
+                            <span>Gestionar Usuarios</span>
+                        </button>
+                        <button class="action-btn" onclick="showReports()">
+                            <i class="fas fa-chart-bar"></i>
+                            <span>Ver Reportes</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            // Aplicar permisos de usuario después de cargar el contenido
+            setTimeout(() => {
+                applyUserPermissions();
+            }, 100);
+            
+            // Cargar estadísticas
+            loadStatistics();
+        }
+
+        // Función para cargar contenido de edificios
+        function loadBuildingsContent() {
+            const contentSection = document.getElementById('content-section');
+            if (!contentSection) return;
+
+            // Verificar si hay datos guardados
+            const hayDatos = hayDatosGuardados();
+            const datos = hayDatos ? cargarDatosAsignacion() : null;
+
+            contentSection.innerHTML = `
+                <div class="welcome-section">
+                    <h1 class="welcome-title">Gestión de Edificios Escolares</h1>
+                    <p class="welcome-subtitle">Haz clic en cada piso para ver los salones disponibles</p>
+                    ${hayDatos ? `
+                        <div style="background: rgba(76, 175, 80, 0.1); border: 1px solid var(--verde-medio); border-radius: 8px; padding: 15px; margin-top: 20px;">
+                            <h3 style="color: var(--verde-claro); margin: 0 0 10px 0; display: flex; align-items: center; gap: 10px;">
+                                <i class="fas fa-save"></i>
+                                Horarios Guardados Disponibles
+                            </h3>
+                            <p style="color: var(--gris-texto); margin: 0 0 15px 0;">
+                                Se encontraron ${datos ? datos.asignaciones.length : 0} asignaciones guardadas del ${datos ? new Date(datos.timestamp).toLocaleDateString() : 'desconocido'}.
+                            </p>
+                            <div style="display: flex; gap: 10px;">
+                                <button class="btn-primary" onclick="mostrarHorariosGuardados()" style="font-size: 14px;">
+                                    <i class="fas fa-eye"></i> Ver Horarios Guardados
+                                </button>
+                                <button class="btn-secondary" onclick="limpiarDatosGuardados()" style="font-size: 14px;">
+                                    <i class="fas fa-trash"></i> Limpiar Datos
+                                </button>
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+
+                <div class="controls">
+                    <div class="search-bar">
+                        <input type="text" id="searchInput" placeholder="Buscar salón o grupo...">
+                        <button onclick="searchSalons()">Buscar</button>
+                    </div>
+                    <div class="filters">
+                        <button class="filter-btn active" onclick="showAllSalons()">Ver todos</button>
+                    </div>
+                </div>
+
+                <div class="buildings-container" id="buildingsContainer">
+                    <div class="loading-buildings">
+                        <div class="spinner"></div>
+                        <p>Cargando edificios...</p>
+                    </div>
+                </div>
+            `;
+
+            // Cargar edificios
+            loadBuildings();
+        }
+
+        // Función para cargar contenido de usuarios
+        function loadUsersContent() {
+            // Verificar permisos de administrador
+            const userIsAdmin = localStorage.getItem('userIsAdmin') === 'true';
+            const userRole = localStorage.getItem('userRole');
+
+            if (!userIsAdmin && userRole !== 'admin') {
+                if (typeof showNotification === 'function') {
+                    showNotification('No tienes permisos para acceder a la gestión de usuarios', 'error');
+                }
+                return;
+            }
+
+            const contentSection = document.getElementById('content-section');
+            if (!contentSection) return;
+
+            contentSection.innerHTML = `
+                <div class="section-header">
+                    <h1>Gestión de Usuarios</h1>
+                    <p>Administra los usuarios del sistema</p>
+                </div>
+
+                <div class="users-controls">
+                    <button class="btn-primary" onclick="showAddUserForm()">
+                        <i class="fas fa-user-plus"></i> Nuevo Usuario
+                    </button>
+                </div>
+
+                <div class="users-list-container" id="usersListContainer">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>Cargando usuarios...</p>
+                    </div>
+                </div>
+            `;
+
+            // Cargar lista de usuarios
+            loadUsersList();
+        }
+
+        // Función para cargar el contenido de asignación
+        function loadAsignacionContent() {
+            const contentSection = document.getElementById('content-section');
+            if (!contentSection) return;
+
+            // Mostrar indicador de carga
+            contentSection.innerHTML = `
+                <div class="loading-indicator">
+                    <div class="spinner"></div>
+                    <p>Cargando módulo de asignación...</p>
+                </div>
+            `;
+
+            // Cargar el contenido del sistema de asignación
+            setTimeout(() => {
+                contentSection.innerHTML = `
+                    <div class="container">
+                        <h1>🏫 Sistema de Asignación de Salones</h1>
+
+                        <!-- Sección 1: Carga de Archivos -->
+                        <div class="process-section">
+                            <div class="section-title">
+                                <i class="fas fa-file-upload"></i>
+                                <span>1. Carga de Archivos CSV</span>
+                            </div>
+                            <p>Selecciona exactamente 5 archivos CSV, uno por cada carrera (LAE, LC, LIN, LNI, TC), o haz clic en "Procesar Archivos" para usar los archivos predeterminados</p>
+                            
+                            <div class="file-upload-area" id="dropArea">
+                                <i class="fas fa-cloud-upload-alt" style="font-size: 48px; margin-bottom: 15px;"></i>
+                                <p>Arrastra y suelta los archivos aquí o haz clic para seleccionarlos</p>
+                                <input type="file" id="fileInput" accept=".csv" multiple style="display: none;">
+                            </div>
+
+                            <div class="file-list" id="fileList"></div>
+
+                            <button class="btn-primary" id="processBtn" onclick="iniciarProcesamiento()" disabled>
+                                <i class="fas fa-cogs"></i>
+                                Procesar Archivos y Asignar Salones
+                            </button>
+                        </div>
+
+                        <!-- Sección 2: Progreso -->
+                        <div class="process-section" id="progressSection" style="display: none;">
+                            <div class="section-title">
+                                <i class="fas fa-spinner fa-spin"></i>
+                                <span>Procesando...</span>
+                            </div>
+                            <div class="progress-container" style="display: block;">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="progressFill"></div>
+                                </div>
+                                <p class="progress-text" id="progressText">Iniciando procesamiento...</p>
+                            </div>
+                            <div class="log-container" id="logContainer"></div>
+                        </div>
+
+                        <!-- Sección 3: Resultados -->
+                        <div class="process-section" id="resultsSection" style="display: none;">
+                            <div class="section-title">
+                                <i class="fas fa-chart-bar"></i>
+                                <span>Resultados del Procesamiento</span>
+                            </div>
+
+                            <div class="stats-grid" id="statsGrid">
+                                <div class="stat-card presencial">
+                                    <div class="stat-value" id="statPresencial">0</div>
+                                    <div class="stat-label">Clases Presenciales</div>
+                                </div>
+                                <div class="stat-card virtual">
+                                    <div class="stat-value" id="statVirtual">0</div>
+                                    <div class="stat-label">Clases Virtuales</div>
+                                </div>
+                                <div class="stat-card laboratorio">
+                                    <div class="stat-value" id="statLaboratorio">0</div>
+                                    <div class="stat-label">Clases de Laboratorio</div>
+                                </div>
+                                <div class="stat-card asignada">
+                                    <div class="stat-value" id="statAsignadas">0</div>
+                                    <div class="stat-label">Clases Asignadas</div>
+                                </div>
+                                <div class="stat-card error">
+                                    <div class="stat-value" id="statErrores">0</div>
+                                    <div class="stat-label">Errores</div>
+                                </div>
+                            </div>
+
+                            <div class="tabs">
+                                <button class="tab-btn active" onclick="showTab('asignaciones')">Asignaciones</button>
+                                <button class="tab-btn" onclick="showTab('laboratorios')">Laboratorios</button>
+                                <button class="tab-btn" onclick="showTab('virtuales')">Virtuales</button>
+                                <button class="tab-btn" onclick="showTab('errores')">Errores</button>
+                                <button class="tab-btn" onclick="showTab('visualizacion')">Visualización</button>
+                            </div>
+
+                            <div id="asignaciones" class="tab-content active">
+                                <div id="asignacionesContent"></div>
+                            </div>
+                            <div id="laboratorios" class="tab-content">
+                                <div id="laboratoriosContent"></div>
+                            </div>
+                            <div id="virtuales" class="tab-content">
+                                <div id="virtualesContent"></div>
+                            </div>
+                            <div id="errores" class="tab-content">
+                                <div id="erroresContent"></div>
+                            </div>
+                            <div id="visualizacion" class="tab-content">
+                                <div style="margin-bottom: 20px; display: flex; gap: 10px; align-items: center;">
+                                    <button class="btn-secondary" onclick="reiniciarVisualizador()" style="display: flex; align-items: center; gap: 8px;">
+                                        <i class="fas fa-undo"></i>
+                                        Reiniciar Visualizador
+                                    </button>
+                                    <small style="color: var(--gris-texto);">Limpia la vista actual pero mantiene los datos guardados</small>
+                                </div>
+                                <div class="visualization-grid" id="visualizationGrid"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Modal de Grupos Prioritarios -->
+                    <div id="priorityModal" class="modal">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h2>⭐ Seleccionar Grupos Prioritarios</h2>
+                                <span class="close-modal" onclick="closePriorityModal()">&times;</span>
+                            </div>
+                            
+                            <p>Seleccione los grupos que tendrán <strong style="color: var(--amarillo-medio);">OBLIGATORIA</strong> asignación en los salones del 1er piso (cerca del elevador)</p>
+                            
+                            <div class="priority-tags" id="priorityTags">
+                                <span style="color: var(--gris-texto); font-style: italic;">No hay grupos prioritarios seleccionados</span>
+                            </div>
+                            
+                            <div class="group-search">
+                                <input type="text" id="groupSearchInput" placeholder="Buscar grupo..." oninput="filterGroups()">
+                            </div>
+                            
+                            <h3 style="color: var(--verde-claro); margin-top: 15px;">Grupos Disponibles:</h3>
+                            <div class="groups-grid" id="groupsGrid">
+                                <!-- Los grupos se generarán dinámicamente -->
+                            </div>
+                            
+                            <div class="modal-footer">
+                                <button class="btn-secondary" onclick="closePriorityModal()">Cancelar</button>
+                                <button class="btn-primary" onclick="savePriorityGroupsAndProcess()">
+                                    <i class="fas fa-save"></i>
+                                    Guardar Grupos Prioritarios y Asignar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                // Inicializar eventos del sistema de asignación
+                inicializarSistemaAsignacion();
+            }, 100);
+        }
+
+        // Función para cargar contenido de configuración
+        function loadSettingsContent() {
+            const contentSection = document.getElementById('content-section');
+            if (!contentSection) return;
+
+            contentSection.innerHTML = `
+                <div class="section-header">
+                    <h1>Configuración del Sistema</h1>
+                    <p>Configura las opciones del sistema</p>
+                </div>
+
+                <div class="settings-container">
+                    <div class="settings-card">
+                        <h3><i class="fas fa-info-circle"></i> Información del Sistema</h3>
+                        <div class="settings-info">
+                            <p><strong>Versión:</strong> 2.0</p>
+                            <p><strong>Desarrollado por:</strong> LIDE - UABC</p>
+                            <p><strong>Última actualización:</strong> ${new Date().toLocaleDateString()}</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3><i class="fas fa-database"></i> Base de Datos</h3>
+                        <div class="settings-info">
+                            <p id="dbStatus">Verificando conexión...</p>
+                            <button class="btn-secondary" onclick="testDatabase()">Probar Conexión</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Probar conexión a la base de datos
+            testDatabase();
+        }
+
+        // ============================================
+        // FUNCIONES DEL SISTEMA DE ASIGNACIÓN
+        // ============================================
+
+        function inicializarSistemaAsignacion() {
+            const dropArea = document.getElementById('dropArea');
+            const fileInput = document.getElementById('fileInput');
+
+            if (dropArea && fileInput) {
+                dropArea.addEventListener('click', () => fileInput.click());
+                dropArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    dropArea.classList.add('dragover');
+                });
+                dropArea.addEventListener('dragleave', () => dropArea.classList.remove('dragover'));
+                dropArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    dropArea.classList.remove('dragover');
+                    manejarArchivos(e.dataTransfer.files);
+                });
+                fileInput.addEventListener('change', (e) => manejarArchivos(e.target.files));
+            }
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            
+            // Encontrar el botón correspondiente y activarlo
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                const btnText = btn.textContent.toLowerCase().trim();
+                if (tabName === 'asignaciones' && btnText.includes('asignaciones')) {
+                    btn.classList.add('active');
+                } else if (tabName === 'laboratorios' && btnText.includes('laboratorios')) {
+                    btn.classList.add('active');
+                } else if (tabName === 'virtuales' && btnText.includes('virtuales')) {
+                    btn.classList.add('active');
+                } else if (tabName === 'errores' && btnText.includes('errores')) {
+                    btn.classList.add('active');
+                } else if (tabName === 'visualizacion' && btnText.includes('visualizacion')) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        function manejarArchivos(files) {
+            archivosSeleccionados = Array.from(files);
+            const fileList = document.getElementById('fileList');
+            fileList.innerHTML = '';
+
+            if (archivosSeleccionados.length === 0) {
+                fileList.innerHTML = '<p style="color: var(--gris-texto);">No se seleccionaron archivos. Se usarán los archivos predeterminados.</p>';
+                document.getElementById('processBtn').disabled = false;
+                return;
+            }
+
+            if (archivosSeleccionados.length !== 5) {
+                fileList.innerHTML = `<p style="color: var(--error);">Se requieren exactamente 5 archivos. Seleccionados: ${archivosSeleccionados.length}. O bien, no selecciones ninguno para usar predeterminados.</p>`;
+                document.getElementById('processBtn').disabled = true;
+                return;
+            }
+
+            archivosSeleccionados.forEach((archivo, index) => {
+                const div = document.createElement('div');
+                div.className = 'file-item processing';
+                div.innerHTML = `
+                    <span><i class="fas fa-file-csv"></i> ${archivo.name}</span>
+                    <span class="status-badge processing" id="status-${index}">Pendiente</span>
+                `;
+                fileList.appendChild(div);
+            });
+
+            document.getElementById('processBtn').disabled = false;
+        }
+
+        async function iniciarProcesamiento() {
+            document.getElementById('processBtn').disabled = true;
+
+            try {
+                sistema = new SistemaAsignacion();
+                gruposDetectados = [];
+
+                // Si no hay archivos seleccionados, cargar los archivos por defecto
+                let archivosACargar = archivosSeleccionados;
+                if (archivosSeleccionados.length === 0) {
+                    archivosACargar = [
+                        'archivos/Horarios_Normalizados_Completo_LAE (1).csv',
+                        'archivos/Horarios_Normalizados_Completo_LC.csv',
+                        'archivos/Horarios_Normalizados_Completo_LIN.csv',
+                        'archivos/Horarios_Normalizados_Completo_LNI.csv',
+                        'archivos/Horarios_Normalizados_Completo_TC (2).csv'
+                    ];
+                }
+
+                // Procesar archivos para detectar grupos
+                for (const archivo of archivosACargar) {
+                    let contenido;
+                    if (typeof archivo === 'string') {
+                        // Cargar desde URL/path
+                        const response = await fetch(archivo);
+                        if (!response.ok) {
+                            throw new Error(`No se pudo cargar ${archivo}`);
+                        }
+                        contenido = await response.text();
+                    } else {
+                        // Archivo subido
+                        contenido = await leerArchivo(archivo);
+                    }
+                    const datos = parsearCSV(contenido);
+                    datos.forEach(fila => {
+                        const clase = new Clase(fila);
+                        sistema.procesarClase(clase);
+                        if (clase.grupoId && !gruposDetectados.includes(clase.grupoId) && clase.grupoId !== 'VIR') {
+                            gruposDetectados.push(clase.grupoId);
+                        }
+                    });
+                }
+
+                // Ordenar grupos
+                gruposDetectados.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+
+                // Mostrar modal de grupos prioritarios
+                mostrarModalGruposPrioritarios();
+
+            } catch (error) {
+                console.error('Error:', error);
+                Swal.fire('Error', error.message, 'error');
+                document.getElementById('processBtn').disabled = false;
+            }
+        }
+
+        function mostrarModalGruposPrioritarios() {
+            const modal = document.getElementById('priorityModal');
+            const groupsGrid = document.getElementById('groupsGrid');
+            const priorityTags = document.getElementById('priorityTags');
+            
+            // Generar botones de grupos
+            groupsGrid.innerHTML = '';
+            gruposDetectados.forEach(grupo => {
+                const btn = document.createElement('button');
+                btn.className = 'group-btn';
+                btn.textContent = grupo;
+                btn.onclick = () => toggleGrupoPrioritario(grupo, btn);
+                groupsGrid.appendChild(btn);
+            });
+
+            // Mostrar tags de prioridad
+            actualizarTagsPrioritarios();
+
+            modal.style.display = 'block';
+        }
+
+        function toggleGrupoPrioritario(grupo, boton) {
+            if (gruposPrioritarios.has(grupo)) {
+                gruposPrioritarios.delete(grupo);
+                boton.classList.remove('selected');
+            } else {
+                gruposPrioritarios.add(grupo);
+                boton.classList.add('selected');
+            }
+            actualizarTagsPrioritarios();
+        }
+
+        function actualizarTagsPrioritarios() {
+            const priorityTags = document.getElementById('priorityTags');
+            if (gruposPrioritarios.size === 0) {
+                priorityTags.innerHTML = '<span style="color: var(--gris-texto); font-style: italic;">No hay grupos prioritarios seleccionados</span>';
+            } else {
+                priorityTags.innerHTML = '';
+                gruposPrioritarios.forEach(grupo => {
+                    const tag = document.createElement('span');
+                    tag.className = 'priority-tag';
+                    tag.innerHTML = `${grupo} <button onclick="removerGrupoPrioritario('${grupo}')">&times;</button>`;
+                    priorityTags.appendChild(tag);
+                });
+            }
+        }
+
+        function removerGrupoPrioritario(grupo) {
+            gruposPrioritarios.delete(grupo);
+            
+            // Actualizar botón correspondiente
+            const buttons = document.querySelectorAll('.group-btn');
+            buttons.forEach(btn => {
+                if (btn.textContent === grupo) {
+                    btn.classList.remove('selected');
+                }
+            });
+            
+            actualizarTagsPrioritarios();
+        }
+
+        function filterGroups() {
+            const searchTerm = document.getElementById('groupSearchInput').value.toLowerCase();
+            const buttons = document.querySelectorAll('.group-btn');
+            buttons.forEach(btn => {
+                const visible = btn.textContent.toLowerCase().includes(searchTerm);
+                btn.style.display = visible ? 'block' : 'none';
+            });
+        }
+
+        function closePriorityModal() {
+            document.getElementById('priorityModal').style.display = 'none';
+            document.getElementById('processBtn').disabled = false;
+        }
+
+        async function savePriorityGroupsAndProcess() {
+            closePriorityModal();
+            
+            document.getElementById('progressSection').style.display = 'block';
+            document.getElementById('resultsSection').style.display = 'none';
+
+            const logContainer = document.getElementById('logContainer');
+            logContainer.innerHTML = '';
+
+            function addLog(mensaje, tipo = 'info') {
+                const div = document.createElement('div');
+                div.className = `log-entry ${tipo}`;
+                div.textContent = `[${new Date().toLocaleTimeString()}] ${mensaje}`;
+                logContainer.appendChild(div);
+                logContainer.scrollTop = logContainer.scrollHeight;
+            }
+
+            function updateProgress(porcentaje, texto) {
+                document.getElementById('progressFill').style.width = `${porcentaje}%`;
+                document.getElementById('progressText').textContent = texto;
+            }
+
+            try {
+                addLog('Inicializando sistema de asignación...', 'info');
+                updateProgress(5, 'Sistema inicializado');
+
+                addLog(`Total de salones: ${sistema.salones.length}`, 'info');
+                addLog(`Grupos detectados: ${gruposDetectados.length}`, 'info');
+                addLog(`Grupos prioritarios: ${Array.from(gruposPrioritarios).join(', ') || 'Ninguno'}`, 'warning');
+
+                updateProgress(30, 'Iniciando asignación de salones...');
+
+                const asignador = new AsignadorAutomatico(sistema, Array.from(gruposPrioritarios));
+                asignador.asignarSalones();
+
+                updateProgress(70, 'Generando reporte...');
+
+                addLog('=== RESULTADOS ===', 'info');
+                addLog(`   Asignaciones realizadas: ${sistema.asignaciones.length}`, 'success');
+                addLog(`   Errores: ${sistema.errores.length}`, sistema.errores.length > 0 ? 'error' : 'success');
+                if (sistema.gruposDivididos.size > 0) {
+                    addLog(`   Grupos divididos: ${sistema.gruposDivididos.size}`, 'warning');
+                }
+
+                updateProgress(90, 'Generando visualización...');
+
+                setTimeout(() => {
+                    mostrarResultados();
+                    // Guardar datos automáticamente después del procesamiento
+                    guardarDatosAsignacion();
+                    updateProgress(100, 'Completado');
+                    addLog('Procesamiento completado exitosamente', 'success');
+                    addLog('Datos guardados automáticamente', 'info');
+                }, 500);
+
+            } catch (error) {
+                addLog(`Error: ${error.message}`, 'error');
+                Swal.fire('Error', error.message, 'error');
+                document.getElementById('processBtn').disabled = false;
+            }
+        }
+
+        function leerArchivo(archivo) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.onerror = () => reject(new Error('No se pudo leer el archivo'));
+                reader.readAsText(archivo);
+            });
+        }
+
+        function parsearCSV(contenido) {
+            const lineas = contenido.split('\n').filter(linea => linea.trim() !== '');
+            const encabezados = lineas[0].split(',').map(h => h.trim());
+            const datos = [];
+
+            for (let i = 1; i < lineas.length; i++) {
+                const valores = lineas[i].split(',').map(v => v.trim());
+                const fila = {};
+                encabezados.forEach((encabezado, index) => {
+                    fila[encabezado] = valores[index];
+                });
+                datos.push(fila);
+            }
+            return datos;
+        }
+
+        function mostrarResultados() {
+            document.getElementById('progressSection').style.display = 'none';
+            document.getElementById('resultsSection').style.display = 'block';
+
+            const reporte = sistema.generarReporte();
+
+            document.getElementById('statPresencial').textContent = reporte.resumen.clasesPresenciales;
+            document.getElementById('statVirtual').textContent = reporte.resumen.clasesVirtuales;
+            document.getElementById('statLaboratorio').textContent = reporte.resumen.clasesLaboratorio;
+            document.getElementById('statAsignadas').textContent = reporte.resumen.asignadas;
+            document.getElementById('statErrores').textContent = reporte.resumen.errores;
+
+            // Asignaciones
+            let asignacionesHTML = `
+                <table class="results-table">
+                    <thead><tr><th>Grupo</th><th>Asignatura</th><th>Día</th><th>Horario</th><th>Salón</th><th>Edificio</th><th>Estado</th></tr></thead><tbody>
+            `;
+            reporte.asignaciones.forEach(asignacion => {
+                if (asignacion.clase) {
+                    const estado = asignacion.salon ? 'asignado' : 'no-asignado';
+                    const salon = asignacion.salon ? asignacion.salon.id : 'No asignado';
+                    const edificio = asignacion.salon ? asignacion.salon.edificio : '-';
+                    asignacionesHTML += `<tr><td>${asignacion.clase.grupoId}</td><td>${asignacion.clase.nombreAsignatura}</td><td>${asignacion.clase.diaSemana}</td><td>${asignacion.clase.horaInicio} - ${asignacion.clase.horaFin}</td><td>${salon}</td><td>${edificio}</td><td><span class="status-badge ${estado}">${estado === 'asignado' ? 'Asignado' : 'No Asignado'}</span></td></tr>`;
+                }
+            });
+            asignacionesHTML += '</tbody></table>';
+            document.getElementById('asignacionesContent').innerHTML = asignacionesHTML;
+
+            // Laboratorios
+            let laboratoriosHTML = `
+                <table class="results-table">
+                    <thead><tr><th>Grupo</th><th>Asignatura</th><th>Tipo</th><th>Día</th><th>Horario</th></tr></thead><tbody>
+            `;
+            reporte.laboratorio.forEach(item => {
+                laboratoriosHTML += `<tr><td>${item.clase.grupoId}</td><td>${item.clase.nombreAsignatura}</td><td><span class="status-badge laboratorio">${item.tipo}</span></td><td>${item.clase.diaSemana}</td><td>${item.clase.horaInicio} - ${item.clase.horaFin}</td></tr>`;
+            });
+            laboratoriosHTML += '</tbody></table>';
+            document.getElementById('laboratoriosContent').innerHTML = laboratoriosHTML;
+
+            // Virtuales
+            let virtualesHTML = `
+                <table class="results-table">
+                    <thead><tr><th>Grupo</th><th>Asignatura</th><th>Día</th><th>Horario</th></tr></thead><tbody>
+            `;
+            reporte.virtuales.forEach(item => {
+                virtualesHTML += `<tr><td>${item.clase.grupoId}</td><td>${item.clase.nombreAsignatura}</td><td>${item.clase.diaSemana}</td><td>${item.clase.horaInicio} - ${item.clase.horaFin}</td></tr>`;
+            });
+            virtualesHTML += '</tbody></table>';
+            document.getElementById('virtualesContent').innerHTML = virtualesHTML;
+
+            // Errores
+            if (reporte.errores.length > 0) {
+                let erroresHTML = '<div class="error-message">';
+                reporte.errores.forEach((error, index) => {
+                    erroresHTML += `<p>${index + 1}. ${error.clase?.nombreAsignatura || 'Desconocida'}: ${error.mensaje}</p>`;
+                });
+                erroresHTML += '</div>';
+                document.getElementById('erroresContent').innerHTML = erroresHTML;
+            } else {
+                document.getElementById('erroresContent').innerHTML = '<p style="color: var(--disponible);">No hay errores registrados.</p>';
+            }
+
+            // Visualización mejorada: Matriz semanal
+            generarMatrizSemanal();
+
+            // Visualización original (timeline)
+            let visualizationHTML = '';
+            sistema.salones.forEach(salon => {
+                if (salon.horariosOcupados.length > 0) {
+                    const ocupacion = Math.min((salon.horariosOcupados.length / 20) * 100, 100);
+                    visualizationHTML += `
+                        <div class="salon-visual ${ocupacion > 50 ? 'ocupado' : 'disponible'}">
+                            <div class="salon-header">
+                                <span class="salon-name">${salon.id}</span>
+                                <span class="salon-capacity">Cap: ${salon.capacidad} | Piso: ${salon.piso}</span>
+                            </div>
+                            <div class="occupation-bar"><div class="occupation-fill" style="width: ${ocupacion}%"></div></div>
+                            <div class="schedule-timeline">
+                                ${salon.horariosOcupados.map(h => `<span class="time-block">${h.dia.substring(0, 3)} ${h.horario.horaInicio}</span>`).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            document.getElementById('visualizationGrid').innerHTML = visualizationHTML || '<p>No hay salones ocupados.</p>';
+
+            document.getElementById('processBtn').disabled = false;
+            Swal.fire('Éxito', 'Procesamiento completado correctamente', 'success');
+        }
+
+        // Función para reiniciar el visualizador
+        function reiniciarVisualizador() {
+            Swal.fire({
+                title: '¿Reiniciar Visualizador?',
+                text: 'Esto limpiará la visualización actual y restablecerá los filtros, pero mantendrá los datos guardados. ¿Deseas continuar?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#4CAF50',
+                cancelButtonColor: '#757575',
+                confirmButtonText: 'Sí, reiniciar',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Limpiar visualización actual
+                    document.getElementById('visualizationGrid').innerHTML = '';
+
+                    // Restablecer filtros
+                    currentFilter = 'all';
+                    const filterButtons = document.querySelectorAll('.filter-btn');
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    const allBtn = document.querySelector('.filter-btn[onclick*="showAllSalons"]');
+                    if (allBtn) allBtn.classList.add('active');
+
+                    // Limpiar resultados de pestañas
+                    document.getElementById('asignacionesContent').innerHTML = '';
+                    document.getElementById('laboratoriosContent').innerHTML = '';
+                    document.getElementById('virtualesContent').innerHTML = '';
+                    document.getElementById('erroresContent').innerHTML = '';
+
+                    // Limpiar estadísticas
+                    document.getElementById('statPresencial').textContent = '0';
+                    document.getElementById('statVirtual').textContent = '0';
+                    document.getElementById('statLaboratorio').textContent = '0';
+                    document.getElementById('statAsignadas').textContent = '0';
+                    document.getElementById('statErrores').textContent = '0';
+
+                    // Ocultar secciones de resultados
+                    document.getElementById('resultsSection').style.display = 'none';
+                    document.getElementById('progressSection').style.display = 'none';
+
+                    // Resetear variables globales pero mantener datos guardados
+                    sistema = null;
+                    gruposDetectados = [];
+                    gruposPrioritarios.clear();
+
+                    // Habilitar botón de procesar
+                    document.getElementById('processBtn').disabled = false;
+
+                    showNotification('Visualizador reiniciado. Los datos guardados permanecen intactos.', 'success');
+
+                    // Ofrecer restaurar desde datos guardados
+                    setTimeout(() => {
+                        if (hayDatosGuardados()) {
+                            Swal.fire({
+                                title: 'Datos Guardados Disponibles',
+                                text: '¿Deseas restaurar la visualización desde los datos guardados?',
+                                icon: 'info',
+                                showCancelButton: true,
+                                confirmButtonColor: '#4CAF50',
+                                cancelButtonColor: '#757575',
+                                confirmButtonText: 'Sí, restaurar',
+                                cancelButtonText: 'No, gracias'
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    restaurarVisualizacionDesdeGuardados();
+                                }
+                            });
+                        }
+                    }, 1000);
+                }
+            });
+        }
+
+        // Función para restaurar visualización desde datos guardados
+        function restaurarVisualizacionDesdeGuardados() {
+            const datos = cargarDatosAsignacion();
+            if (!datos) {
+                showNotification('No se pudieron cargar los datos guardados', 'error');
+                return;
+            }
+
+            try {
+                // Recrear sistema desde datos guardados
+                sistema = new SistemaAsignacion();
+                sistema.asignaciones = datos.asignaciones || [];
+                sistema.errores = datos.errores || [];
+                sistema.gruposDivididos = new Map(datos.gruposDivididos || []);
+
+                // Recrear salones con datos guardados
+                if (datos.salones) {
+                    sistema.salones = datos.salones.map(salonData => {
+                        const salon = new Salon(
+                            salonData.id,
+                            salonData.edificio,
+                            salonData.piso,
+                            salonData.capacidad,
+                            salonData.accesible
+                        );
+                        salon.horariosOcupados = salonData.horariosOcupados || [];
+                        salon.grupoAsignadoFijo = salonData.grupoAsignadoFijo;
+                        return salon;
+                    });
+                }
+
+                // Restaurar grupos prioritarios
+                if (datos.gruposPrioritarios) {
+                    gruposPrioritarios = new Set(datos.gruposPrioritarios);
+                }
+
+                // Restaurar filtros
+                if (datos.filtros) {
+                    currentFilter = datos.filtros.currentFilter || 'all';
+                }
+
+                // Mostrar resultados restaurados
+                mostrarResultados();
+                showNotification('Visualización restaurada desde datos guardados', 'success');
+
+            } catch (error) {
+                console.error('Error al restaurar visualización:', error);
+                showNotification('Error al restaurar visualización', 'error');
+            }
+        }
+
+        // Generar matriz semanal para visualización de horarios
+        function generarMatrizSemanal() {
+            const dias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+            const diasAbreviados = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'];
+            
+            let matrizHTML = `
+                <div class="salon-matrix-section">
+                    <div class="salon-matrix-header">
+                        <div class="salon-matrix-title">📅 Matriz Semanal de Ocupación</div>
+                        <div class="salon-matrix-info">
+                            <span><i class="fas fa-door-open"></i> Total salones: ${sistema.salones.length}</span>
+                            <span><i class="fas fa-clock"></i> Bloques: ${sistema.asignaciones.length}</span>
+                            <span><i class="fas fa-users"></i> Asignados: ${sistema.asignaciones.filter(a => a.salon).length}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-color assigned"></div>
+                            <span>Asignado</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color priority"></div>
+                            <span>Prioritario</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color empty"></div>
+                            <span>Libre</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color lunch"></div>
+                            <span>Comida (13:00-14:00)</span>
+                        </div>
+                    </div>
+            `;
+            
+            // Generar tabla de ocupación general por día y hora
+            matrizHTML += `
+                <div style="margin-top: 20px; overflow-x: auto;">
+                    <h3 style="color: var(--verde-claro); margin-bottom: 15px;">📊 Vista General por Día</h3>
+                    <table style="width: 100%; border-collapse: collapse; min-width: 600px;">
+                        <thead>
+                            <tr>
+                                <th style="padding: 10px; background: rgba(0,0,0,0.5); color: var(--verde-claro); text-align: left;">Día</th>
+                                <th style="padding: 10px; background: rgba(0,0,0,0.5); color: var(--verde-claro); text-align: center;">Total Bloques</th>
+                                <th style="padding: 10px; background: rgba(0,0,0,0.5); color: var(--verde-claro); text-align: center;">Grupos</th>
+                                <th style="padding: 10px; background: rgba(0,0,0,0.5); color: var(--verde-claro); text-align: center;">Ocupación</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            dias.forEach(dia => {
+                const asignacionesDia = sistema.asignaciones.filter(a => 
+                    a.clase && a.clase.diaSemana === dia && a.salon
+                );
+                const gruposDia = new Set(asignacionesDia.map(a => a.clase.grupoId));
+                const totalBloques = asignacionesDia.length;
+                const porcentajeOcupacion = Math.min((totalBloques / 50) * 100, 100);
+                
+                matrizHTML += `
+                    <tr>
+                        <td style="padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); color: var(--blanco);">${dia}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); text-align: center; color: var(--verde-claro);">${totalBloques}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); text-align: center; color: var(--amarillo-claro);">${gruposDia.size}</td>
+                        <td style="padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); width: 200px;">
+                            <div style="height: 20px; background: rgba(255,255,255,0.1); border-radius: 10px; overflow: hidden;">
+                                <div style="height: 100%; width: ${porcentajeOcupacion}%; background: linear-gradient(90deg, var(--verde-oscuro), var(--verde-medio)); border-radius: 10px;"></div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            matrizHTML += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            // Generar visualización por salón mejorada
+            matrizHTML += `
+                <div style="margin-top: 30px;">
+                    <h3 style="color: var(--verde-claro); margin-bottom: 15px;">🏫 Estado por Salón</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 15px;">
+            `;
+            
+            sistema.salones.forEach(salon => {
+                const tieneOcupacion = salon.horariosOcupados.length > 0;
+                const ocupacionPorDia = {};
+                
+                // Organizar horarios por día
+                dias.forEach(dia => {
+                    ocupacionPorDia[dia] = salon.horariosOcupados
+                        .filter(h => h.dia === dia)
+                        .sort((a, b) => a.horario.horaInicio.localeCompare(b.horario.horaInicio));
+                });
+                
+                const totalOcupado = salon.horariosOcupados.length;
+                const porcentaje = Math.min((totalOcupado / 30) * 100, 100);
+                
+                matrizHTML += `
+                    <div class="salon-matrix-section" style="margin-top: 0; background: ${tieneOcupacion ? 'rgba(76, 175, 80, 0.1)' : 'rgba(0,0,0,0.2)'}; border-color: ${tieneOcupacion ? 'var(--disponible)' : 'rgba(255,255,255,0.1)'};">
+                        <div class="salon-matrix-header">
+                            <div class="salon-matrix-title">${salon.id} ${salon.accesible ? '♿' : ''}</div>
+                            <div class="salon-matrix-info">
+                                <span>Cap: ${salon.capacidad}</span>
+                                <span>Piso: ${salon.piso}</span>
+                            </div>
+                        </div>
+                        
+                        <div style="margin: 10px 0;">
+                            <div style="height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden;">
+                                <div style="height: 100%; width: ${porcentaje}%; background: ${tieneOcupacion ? 'var(--disponible)' : 'rgba(255,255,255,0.2)'}; transition: width 0.3s;"></div>
+                            </div>
+                            <div style="text-align: right; font-size: 11px; color: var(--gris-texto); margin-top: 3px;">
+                                ${totalOcupado} bloques
+                            </div>
+                        </div>
+                        
+                        <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-top: 10px;">
+                `;
+                
+                dias.forEach((dia, index) => {
+                    const bloquesDia = ocupacionPorDia[dia] || [];
+                    const tieneBloques = bloquesDia.length > 0;
+                    
+                    matrizHTML += `
+                        <div style="background: rgba(0,0,0,0.3); border-radius: 6px; padding: 8px; min-height: 60px;">
+                            <div style="color: var(--verde-claro); font-size: 11px; font-weight: 600; text-align: center; margin-bottom: 5px;">
+                                ${diasAbreviados[index]}
+                            </div>
+                    `;
+                    
+                    if (tieneBloques) {
+                        bloquesDia.forEach(bloque => {
+                            const esPrioritario = gruposPrioritarios.has(bloque.grupoId);
+                            const esComida = bloque.horario.horaInicio >= '13:00' && bloque.horario.horaInicio < '14:00';
+                            
+                            let bgColor, borderColor, textColor;
+                            if (esComida) {
+                                bgColor = 'rgba(244, 67, 54, 0.3)';
+                                borderColor = '#f44336';
+                                textColor = '#ff8a80';
+                            } else if (esPrioritario) {
+                                bgColor = 'rgba(255, 193, 7, 0.3)';
+                                borderColor = 'var(--amarillo-medio)';
+                                textColor = 'var(--amarillo-claro)';
+                            } else {
+                                bgColor = 'rgba(76, 175, 80, 0.3)';
+                                borderColor = 'var(--verde-medio)';
+                                textColor = 'var(--verde-claro)';
+                            }
+                            
+                            matrizHTML += `
+                                <div style="background: ${bgColor}; border: 1px solid ${borderColor}; border-radius: 4px; padding: 4px; margin-bottom: 3px; cursor: pointer; transition: transform 0.2s;" 
+                                     onmouseover="this.style.transform='scale(1.02)'" 
+                                     onmouseout="this.style.transform='scale(1)'">
+                                    <div style="font-size: 10px; font-weight: 600; color: ${textColor}; margin-bottom: 2px;">
+                                        ${bloque.horario.horaInicio}
+                                    </div>
+                                    <div style="font-size: 9px; color: var(--gris-texto);">
+                                        ${bloque.grupoId}
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    } else {
+                        matrizHTML += `
+                            <div style="text-align: center; color: rgba(255,255,255,0.15); font-size: 12px; padding: 10px 0;">
+                                -
+                            </div>
+                        `;
+                    }
+                    
+                    matrizHTML += `</div>`;
+                });
+                
+                matrizHTML += `
+                        </div>
+                    </div>
+                `;
+            });
+            
+            matrizHTML += `
+                    </div>
+                </div>
+            `;
+            
+            // Generar línea de tiempo por grupo (para grupos divididos)
+            if (sistema.gruposDivididos.size > 0) {
+                matrizHTML += `
+                    <div style="margin-top: 30px;">
+                        <h3 style="color: var(--amarillo-medio); margin-bottom: 15px;">⚠️ Grupos Divididos en Múltiples Salones</h3>
+                        <div style="background: rgba(255, 193, 7, 0.1); border: 1px solid var(--amarillo-medio); border-radius: 8px; padding: 15px;">
+                `;
+                
+                sistema.gruposDivididos.forEach((info, grupoId) => {
+                    matrizHTML += `
+                        <div style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                            <div style="color: var(--amarillo-claro); font-weight: 600; margin-bottom: 10px;">
+                                Grupo: ${grupoId}
+                            </div>
+                            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;">
+                    `;
+                    
+                    info.salones.forEach((salon, idx) => {
+                        const diasAsignados = info.dias[salon.id] || [];
+                        matrizHTML += `
+                            <div style="background: rgba(0,0,0,0.3); border-radius: 6px; padding: 10px;">
+                                <div style="color: var(--verde-claro); font-weight: 500; margin-bottom: 5px;">
+                                    ${salon.id} (${salon.piso}° piso)
+                                </div>
+                                <div style="color: var(--gris-texto); font-size: 12px;">
+                                    Días: ${diasAsignados.join(', ')}
+                                </div>
+                            </div>
+                        `;
+                    });
+                    
+                    matrizHTML += `
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                matrizHTML += `
+                        </div>
+                    </div>
+                `;
+            }
+            
+            matrizHTML += '</div>';
+            document.getElementById('visualizationGrid').innerHTML = matrizHTML;
+        }
+
+        // ============================================
+        // FUNCIONES DE EDIFICIOS Y SALONES
+        // ============================================
+
+        // Función para cargar edificios desde el servidor
+        function loadBuildings() {
+            // Datos mock para entorno local
+            setTimeout(() => {
+                const mockEdificios = {
+                    'D': {
+                        nombre: 'Edificio D',
+                        totalSalones: 24,
+                        pisos: 4,
+                        salones: {
+                            '1': ['D101', 'D102', 'D103', 'D104', 'D105', 'D106'],
+                            '2': ['D201', 'D202', 'D203', 'D204', 'D205', 'D206'],
+                            '3': ['D301', 'D302', 'D303', 'D304', 'D305', 'D306'],
+                            '4': ['D401', 'D402', 'D403', 'D404', 'D405', 'D406']
+                        }
+                    },
+                    'E': {
+                        nombre: 'Edificio E',
+                        totalSalones: 23,
+                        pisos: 4,
+                        salones: {
+                            '1': ['E101', 'E102', 'E103', 'E104', 'E105', 'E106'],
+                            '2': ['E201', 'E202', 'E203', 'E204', 'E205', 'E206'],
+                            '3': ['E301', 'E302', 'E303', 'E304', 'E305', 'E306'],
+                            '4': ['E401', 'E402', 'E403', 'E404', 'E405']
+                        }
+                    },
+                    'F': {
+                        nombre: 'Edificio F',
+                        totalSalones: 16,
+                        pisos: 4,
+                        salones: {
+                            '1': ['F101', 'F102', 'F103', 'F104'],
+                            '2': ['F201', 'F202', 'F203', 'F204'],
+                            '3': ['F301', 'F302', 'F303', 'F304'],
+                            '4': ['F401', 'F402', 'F403', 'F404']
+                        }
+                    }
+                };
+                renderBuildings(mockEdificios);
+            }, 500);
+        }
+
+        // Función para renderizar edificios
+        function renderBuildings(edificios) {
+            const container = document.getElementById('buildingsContainer');
+            if (!container) return;
+
+            let html = '';
+
+            for (const [key, edificio] of Object.entries(edificios)) {
+                html += `
+                    <div class="building-card">
+                        <div class="building-header">
+                            <div class="building-icon">${key}</div>
+                            <div class="building-info">
+                                <h3>${edificio.nombre}</h3>
+                                <p>Total: ${edificio.totalSalones} salones | ${edificio.pisos} pisos</p>
+                            </div>
+                        </div>
+                `;
+
+                // Agregar pisos
+                for (const [piso, salones] of Object.entries(edificio.salones)) {
+                    const floorId = `floor-${key.toLowerCase()}-${piso}`;
+                    html += `
+                        <button class="floor-toggle" onclick="showFloorModal('${key}', ${piso})">
+                            <span>Piso ${piso}</span>
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    `;
+                }
+
+                html += `</div>`;
+            }
+
+            container.innerHTML = html;
+        }
+
+        // Mostrar detalles del salón
+        function showSalonDetails(salonId) {
+            const modal = document.getElementById("salonModal");
+            const salonName = document.getElementById("salonName");
+            const salonStatus = document.getElementById("salonStatus");
+            const groupsList = document.getElementById("groupsList");
+            const scheduleBody = document.getElementById("scheduleBody");
+            const currentStatusText = document.getElementById("currentStatusText");
+
+            // Obtener datos del salón
+            const data = salonData[salonId];
+
+            if (!data) {
+                // Si no hay datos específicos, mostrar información básica
+                salonName.textContent = salonId;
+                salonStatus.innerHTML = '<div class="status-badge available">Disponible</div>';
+                groupsList.innerHTML = '<div class="group-item">No hay grupos asignados actualmente.</div>';
+                currentStatusText.textContent = "Este salón está disponible todo el día.";
+            } else {
+                // Actualizar contenido del modal
+                salonName.textContent = salonId;
+
+                // Mostrar estado
+                let statusHTML = '';
+                let currentStatus = "";
+                switch(data.status) {
+                    case "disponible":
+                        statusHTML = '<div class="status-badge available">Disponible</div>';
+                        currentStatus = "Este salón está disponible actualmente.";
+                        break;
+                    case "ocupado":
+                        statusHTML = '<div class="status-badge occupied">Ocupado</div>';
+                        currentStatus = "Este salón está ocupado actualmente.";
+                        break;
+                    case "accesible":
+                        statusHTML = '<div class="status-badge accessible">Accesible</div>';
+                        currentStatus = "Este salón es accesible para personas con discapacidad.";
+                        break;
+                    default:
+                        statusHTML = '<div class="status-badge available">Disponible</div>';
+                        currentStatus = "Este salón está disponible actualmente.";
+                }
+                salonStatus.innerHTML = statusHTML;
+                currentStatusText.textContent = currentStatus;
+
+                // Mostrar lista de grupos
+                let groupsHTML = '';
+                if (data.groups && data.groups.length > 0) {
+                    data.groups.forEach(group => {
+                        groupsHTML += `
+                            <div class="group-item">
+                                <div class="group-name">${group.name} - ${group.code}</div>
+                                <div class="group-schedule">${group.schedule} | Profesor: ${group.teacher}</div>
+                            </div>
+                        `;
+                    });
+                } else {
+                    groupsHTML = '<div class="group-item">No hay grupos asignados actualmente.</div>';
+                }
+                groupsList.innerHTML = groupsHTML;
+
+                // Mostrar horario
+                scheduleBody.innerHTML = '';
+                const days = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes"];
+
+                // Obtener hora actual para resaltar
+                const now = new Date();
+                const currentHour = now.getHours();
+                const currentMinute = now.getMinutes();
+                const currentTime = currentHour + ":" + (currentMinute < 10 ? "0" : "") + currentMinute;
+
+                for (const [timeSlot, daySchedule] of Object.entries(data.schedule)) {
+                    const [startTime, endTime] = timeSlot.split("-");
+
+                    // Verificar si la hora actual está en este intervalo
+                    const isCurrentTimeSlot = isTimeInRange(currentTime, startTime, endTime);
+
+                    const row = document.createElement('tr');
+                    if (isCurrentTimeSlot) {
+                        row.className = 'current-time';
+                    }
+
+                    // Celda de hora
+                    const timeCell = document.createElement('td');
+                    timeCell.className = 'time-slot';
+                    timeCell.textContent = timeSlot;
+                    row.appendChild(timeCell);
+
+                    // Celdas para cada día
+                    for (let i = 0; i < 5; i++) {
+                        const dayCell = document.createElement('td');
+                        dayCell.textContent = daySchedule[i] || "";
+
+                        // Resaltar si está ocupado
+                        if (daySchedule[i] && daySchedule[i] !== "Libre" && daySchedule[i] !== "") {
+                            dayCell.style.color = "var(--ocupado)";
+                            dayCell.style.fontWeight = "bold";
+                        }
+
+                        row.appendChild(dayCell);
+                    }
+
+                    scheduleBody.appendChild(row);
+                }
+            }
+
+            // Mostrar modal
+            modal.style.display = "block";
+        }
+
+        function closeModal() {
+            const modal = document.getElementById("salonModal");
+            if (modal) {
+                modal.style.display = "none";
+            }
+        }
+
+        // Cerrar modal al hacer clic fuera de él
+        window.onclick = function(event) {
+            const salonModal = document.getElementById("salonModal");
+            const floorModal = document.getElementById("floorModal");
+
+            if (event.target == salonModal) {
+                closeSalonModal();
+            }
+
+            if (event.target == floorModal) {
+                closeFloorModal();
+            }
+        }
+
+        // Mostrar modal del piso con sus salones
+        function showFloorModal(building, floor) {
+            const floorKey = `${building}${floor}`;
+            const salons = floorSalons[floorKey];
+
+            if (!salons) {
+                showNotification(`No hay datos para el piso ${floor} del edificio ${building}`, 'warning');
+                return;
+            }
+
+            // Actualizar título del modal
+            document.getElementById('floorModalTitle').textContent = `Edificio ${building} - Piso ${floor}`;
+
+            // Obtener contenedor y limpiarlo
+            const container = document.getElementById('floorSalonsContainer');
+            container.innerHTML = '';
+
+            // Agregar cada salón al modal
+            salons.forEach(salonId => {
+                const salonInfo = salonData[salonId] || { status: "disponible" };
+                const salonCard = document.createElement('div');
+                salonCard.className = `salon-card-modal ${salonInfo.status}`;
+                salonCard.textContent = salonId;
+                salonCard.onclick = () => {
+                    closeFloorModal();
+                    setTimeout(() => showSalonDetails(salonId), 300);
+                };
+
+                // Agregar indicador de estado
+                const statusIndicator = document.createElement('div');
+                statusIndicator.className = 'status-badge';
+                statusIndicator.textContent = salonInfo.status === 'ocupado' ? 'Ocupado' :
+                                            salonInfo.status === 'disponible' ? 'Disponible' : 'Accesible';
+                statusIndicator.style.cssText = 'position: absolute; top: 5px; right: 5px; font-size: 10px; padding: 2px 6px;';
+
+                salonCard.appendChild(statusIndicator);
+                container.appendChild(salonCard);
+            });
+
+            // Mostrar modal
+            document.getElementById('floorModal').style.display = 'block';
+        }
+
+        // Cerrar modal del piso
+        function closeFloorModal() {
+            document.getElementById('floorModal').style.display = 'none';
+        }
+
+        // Mostrar todos los salones (abrir primer piso del primer edificio)
+        function showAllSalons() {
+            showFloorModal('D', 1);
+            showNotification('Mostrando todos los salones. Selecciona un piso para ver los salones.', 'info');
+        }
+
+        // Función auxiliar para verificar si una hora está en un rango
+        function isTimeInRange(time, start, end) {
+            const timeToMinutes = t => {
+                const [h, m] = t.split(":").map(Number);
+                return h * 60 + m;
+            };
+
+            const t = timeToMinutes(time);
+            const s = timeToMinutes(start);
+            const e = timeToMinutes(end);
+
+            return t >= s && t <= e;
+        }
+
+        // Cerrar modal del salón
+        function closeSalonModal() {
+            document.getElementById("salonModal").style.display = "none";
+        }
+
+        // Funciones para edificios y salones (versión simplificada)
+        function toggleFloor(floorId) {
+            const floorGrid = document.getElementById(floorId);
+            if (floorGrid) {
+                floorGrid.classList.toggle('active');
+                const toggleButton = floorGrid.previousElementSibling;
+                if (toggleButton) toggleButton.classList.toggle('active');
+            }
+        }
+
+        function searchSalons() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase().trim();
+
+            if (searchTerm === '') {
+                showNotification('Ingresa un término de búsqueda', 'warning');
+                return;
+            }
+
+            // Buscar salón por nombre
+            let foundSalon = null;
+            for (const floorKey in floorSalons) {
+                const salons = floorSalons[floorKey];
+                foundSalon = salons.find(salon => salon.toLowerCase().includes(searchTerm));
+                if (foundSalon) break;
+            }
+
+            // Si no encontró por nombre de salón, buscar por grupo
+            if (!foundSalon) {
+                for (const salonId in salonData) {
+                    const salon = salonData[salonId];
+                    if (salon.groups && salon.groups.length > 0) {
+                        const foundGroup = salon.groups.find(group =>
+                            group.name.toLowerCase().includes(searchTerm) ||
+                            group.code.toLowerCase().includes(searchTerm)
+                        );
+                        if (foundGroup) {
+                            foundSalon = salonId;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (foundSalon) {
+                // Extraer edificio y piso del salón encontrado
+                const building = foundSalon.charAt(0);
+                const floor = parseInt(foundSalon.charAt(1));
+
+                // Mostrar modal del piso
+                showFloorModal(building, floor);
+
+                setTimeout(() => {
+                    // Resaltar el salón encontrado en el modal
+                    const salonCards = document.querySelectorAll('.salon-card-modal');
+                    salonCards.forEach(card => {
+                        if (card.textContent.includes(foundSalon)) {
+                            card.style.animation = 'pulse 1s infinite';
+                            card.style.boxShadow = '0 0 10px var(--amarillo-medio)';
+                            card.style.transform = 'scale(1.1)';
+                            setTimeout(() => {
+                                card.style.animation = '';
+                                card.style.boxShadow = '';
+                                card.style.transform = '';
+                            }, 3000);
+
+                            // Mostrar detalles después de un breve retraso
+                            setTimeout(() => {
+                                card.click();
+                            }, 1000);
+                        }
+                    });
+
+                    showNotification(`Resultado encontrado: ${foundSalon}`, 'success');
+                }, 500);
+            } else {
+                showNotification(`No se encontraron resultados para: "${searchTerm}"`, 'warning');
+            }
+        }
+
+        // ============================================
+        // FUNCIONES DE USUARIOS
+        // ============================================
+
+        // Función para cargar lista de usuarios
+        function loadUsersList() {
+            // Datos mock para entorno local
+            setTimeout(() => {
+                const mockUsers = [
+                    { id: '1', nombre: 'Admin Local', email: 'admin@local.com', rol: 'admin', activo: true },
+                    { id: '2', nombre: 'Usuario 1', email: 'user1@local.com', rol: 'user', activo: true },
+                    { id: '3', nombre: 'Usuario 2', email: 'user2@local.com', rol: 'user', activo: false }
+                ];
+                renderUsersList(mockUsers);
+            }, 500);
+        }
+
+        // Función para renderizar lista de usuarios
+        function renderUsersList(users) {
+            const container = document.getElementById('usersListContainer');
+            if (!container) return;
+
+            if (users.length === 0) {
+                container.innerHTML = '<p>No hay usuarios registrados.</p>';
+                return;
+            }
+
+            let html = `
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Email</th>
+                            <th>Rol</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            users.forEach(user => {
+                html += `
+                    <tr>
+                        <td>${user.nombre}</td>
+                        <td>${user.email}</td>
+                        <td>${user.rol}</td>
+                        <td>${user.activo ? '<span class="status-active">Activo</span>' : '<span class="status-inactive">Inactivo</span>'}</td>
+                        <td>
+                            <div class="user-actions">
+                                <button class="btn-small btn-edit" onclick="editUser('${user.id}')">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn-small btn-reset" onclick="resetUserPassword('${user.id}', '${user.nombre}')">
+                                    <i class="fas fa-key"></i>
+                                </button>
+                                ${user.activo ? 
+                                    `<button class="btn-small btn-deactivate" onclick="deactivateUser('${user.id}', '${user.nombre}')">
+                                        <i class="fas fa-user-times"></i>
+                                    </button>` :
+                                    `<button class="btn-small btn-activate" onclick="activateUser('${user.id}', '${user.nombre}')">
+                                        <i class="fas fa-user-check"></i>
+                                    </button>`
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                    </tbody>
+                </table>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        // Función para cargar estadísticas
+        function loadStatistics() {
+            // Datos mock para entorno local
+            setTimeout(() => {
+                const totalUsersElement = document.getElementById('totalUsers');
+                if (totalUsersElement) {
+                    totalUsersElement.textContent = '5'; // Mock data
+                }
+            }, 300);
+        }
+
+        // Función para cargar contenido de configuración
+        function loadSettingsContent() {
+            const contentSection = document.getElementById('content-section');
+            if (!contentSection) return;
+
+            contentSection.innerHTML = `
+                <div class="section-header">
+                    <h1>Configuración del Sistema</h1>
+                    <p>Configura las opciones del sistema</p>
+                </div>
+
+                <div class="settings-container">
+                    <div class="settings-card">
+                        <h3><i class="fas fa-info-circle"></i> Información del Sistema</h3>
+                        <div class="settings-info">
+                            <p><strong>Versión:</strong> 2.0</p>
+                            <p><strong>Desarrollado por:</strong> LIDE - UABC</p>
+                            <p><strong>Última actualización:</strong> ${new Date().toLocaleDateString()}</p>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3><i class="fas fa-database"></i> Base de Datos</h3>
+                        <div class="settings-info">
+                            <p id="dbStatus">Verificando conexión...</p>
+                            <button class="btn-secondary" onclick="testDatabase()">Probar Conexión</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Probar conexión a la base de datos
+            testDatabase();
+        }
+
+        function testDatabase() {
+            // Simular test de conexión local
+            setTimeout(() => {
+                document.getElementById('dbStatus').innerHTML = `
+                    <span style="color: #4CAF50;">✓ Conexión local - OK</span>
+                `;
+            }, 500);
+        }
+
+        // ============================================
+        // FUNCIONES DE GESTIÓN DE USUARIOS
+        // ============================================
+
+        function showAddUserForm() {
+            // Verificar permisos
+            const userIsAdmin = localStorage.getItem('userIsAdmin') === 'true';
+            const userRole = localStorage.getItem('userRole');
+            
+            if (!userIsAdmin && userRole !== 'admin') {
+                showNotification('No tienes permisos para agregar usuarios', 'error');
+                return;
+            }
+            
+            Swal.fire({
+                title: 'Nuevo Usuario',
+                html: `
+                    <form id="addUserForm">
+                        <div class="form-group">
+                            <label>ID Personalizado (Opcional)</label>
+                            <input type="text" id="newUserId" class="swal2-input" placeholder="Dejar vacío para auto-generar">
+                        </div>
+                        <div class="form-group">
+                            <label>Nombre Completo *</label>
+                            <input type="text" id="newUserName" class="swal2-input" placeholder="Ej: Juan Pérez López" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email *</label>
+                            <input type="email" id="newUserEmail" class="swal2-input" placeholder="ejemplo@uabc.edu.mx" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Rol *</label>
+                            <select id="newUserRole" class="swal2-input" required>
+                                <option value="">Selecciona un rol</option>
+                                <option value="admin">Administrador</option>
+                                <option value="user">Usuario</option>
+                            </select>
+                        </div>
+                        <small style="color: #666;">* Campos obligatorios</small>
+                    </form>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Crear Usuario',
+                cancelButtonText: 'Cancelar',
+                focusConfirm: false,
+                preConfirm: () => {
+                    const id = document.getElementById('newUserId').value.trim();
+                    const nombre = document.getElementById('newUserName').value.trim();
+                    const email = document.getElementById('newUserEmail').value.trim();
+                    const rol = document.getElementById('newUserRole').value;
+                    
+                    // Validaciones
+                    if (!nombre || !email || !rol) {
+                        Swal.showValidationMessage('Todos los campos obligatorios deben completarse');
+                        return false;
+                    }
+                    
+                    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                        Swal.showValidationMessage('Ingresa un email válido');
+                        return false;
+                    }
+                    
+                    // Validar ID personalizado si se proporciona
+                    if (id) {
+                        if (id.length > 50) {
+                            Swal.showValidationMessage('El ID no puede tener más de 50 caracteres');
+                            return false;
+                        }
+                        if (!/^[a-zA-Z0-9_\-\s]+$/.test(id)) {
+                            Swal.showValidationMessage('El ID solo puede contener letras, números, guiones, guiones bajos y espacios');
+                            return false;
+                        }
+                    }
+                    
+                    return { 
+                        id: id || null, 
+                        nombre: nombre, 
+                        email: email, 
+                        rol: rol 
+                    };
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Llamar a la función para agregar usuario
+                    agregarUsuario(result.value);
+                }
+            });
+        }
+
+        function agregarUsuario(userData) {
+            // Simular agregar usuario localmente
+            setTimeout(() => {
+                const tempPassword = userData.nombre.substring(0, 4).toLowerCase() + "123";
+                const generatedId = userData.id || 'user_' + Date.now();
+                
+                Swal.fire({
+                    title: '¡Usuario creado!',
+                    html: `
+                        <p>Usuario creado exitosamente.</p>
+                        <div style="text-align: left; margin: 20px 0;">
+                            <p><strong>ID:</strong> ${generatedId} ${userData.id ? '(Personalizado)' : '(Auto-generado)'}</p>
+                            <p><strong>Nombre:</strong> ${userData.nombre}</p>
+                            <p><strong>Email:</strong> ${userData.email}</p>
+                            <p><strong>Rol:</strong> ${userData.rol}</p>
+                            <p><strong>Contraseña temporal:</strong> ${tempPassword}</p>
+                        </div>
+                        <small>La contraseña temporal ha sido enviada al email del usuario.</small>
+                    `,
+                    icon: 'success',
+                    confirmButtonText: 'Aceptar'
+                });
+                
+                // Recargar lista de usuarios
+                setTimeout(() => {
+                    if (typeof loadUsersList === 'function') {
+                        loadUsersList();
+                    }
+                }, 1000);
+            }, 1000);
+        }
+
+        function editUser(id) {
+            showNotification('Función de editar usuario en desarrollo', 'info');
+        }
+
+        function resetUserPassword(id, nombre) {
+            Swal.fire({
+                title: '¿Restablecer contraseña?',
+                html: `¿Restablecer la contraseña de <strong>${nombre}</strong>?<br><br>
+                       <small>Se generará una nueva contraseña temporal que se mostrará una sola vez.</small>`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#4CAF50',
+                cancelButtonColor: '#757575',
+                confirmButtonText: 'Sí, restablecer',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Simular restablecimiento local
+                    const tempPassword = 'TempPass' + Math.floor(Math.random() * 1000);
+                    setTimeout(() => {
+                        Swal.fire({
+                            title: 'Contraseña restablecida',
+                            html: `
+                                <p>Contraseña temporal generada para <strong>${nombre}</strong>:</p>
+                                <div style="background: #f5f5f5; padding: 15px; border-radius: 5px; margin: 15px 0;">
+                                    <code style="font-size: 18px; font-weight: bold; color: #2E7D32;">${tempPassword}</code>
+                                </div>
+                                <p><small>¡Guarda esta contraseña! No se volverá a mostrar.</small></p>
+                            `,
+                            icon: 'success',
+                            showConfirmButton: true,
+                            confirmButtonText: 'Copiar contraseña'
+                        }).then(() => {
+                            // Copiar al portapapeles
+                            navigator.clipboard.writeText(tempPassword).then(() => {
+                                showNotification('Contraseña copiada al portapapeles', 'success');
+                            });
+                        });
+                    }, 500);
+                }
+            });
+        }
+
+        function deactivateUser(id, nombre) {
+            Swal.fire({
+                title: '¿Desactivar usuario?',
+                html: `¿Estás seguro de desactivar a <strong>${nombre}</strong>?<br><br>
+                       <small>El usuario no podrá acceder al sistema hasta que sea reactivado.</small>`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Sí, desactivar',
+                cancelButtonText: 'Cancelar',
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Simular desactivación local
+                    setTimeout(() => {
+                        Swal.fire(
+                            '¡Desactivado!',
+                            `El usuario ${nombre} ha sido desactivado.`,
+                            'success'
+                        );
+                        loadUsersList();
+                    }, 500);
+                }
+            });
+        }
+
+        function activateUser(id, nombre) {
+            // Simular activación local
+            setTimeout(() => {
+                showNotification(`Usuario ${nombre} activado`, 'success');
+                loadUsersList();
+            }, 500);
+        }
+
+        // ============================================
+        // FUNCIONES AUXILIARES
+        // ============================================
+
+        // Notificaciones push
+        function showNotification(message, type = 'info') {
+            // Eliminar notificaciones existentes
+            document.querySelectorAll('.notification').forEach(notification => {
+                notification.remove();
+            });
+
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 10);
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    notification.remove();
+                }, 300);
+            }, 3000);
+        }
+
+        function filterByStatus(status) {
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            filterButtons.forEach(btn => btn.classList.remove('active'));
+            if (event && event.target) {
+                event.target.classList.add('active');
+            }
+            
+            if (typeof showNotification === 'function') {
+                showNotification(`Filtrado por: ${status}`, 'info');
+            }
+        }
+
+        function showReports() {
+            if (typeof showNotification === 'function') {
+                showNotification('Módulo de reportes en desarrollo', 'info');
+            }
+        }
+
+        // Función para aplicar permisos de usuario
+        function applyUserPermissions() {
+            const userIsAdmin = localStorage.getItem('userIsAdmin') === 'true';
+            const userRole = localStorage.getItem('userRole');
+
+            if (!userIsAdmin && userRole !== 'admin') {
+                // Ocultar la sección de usuarios para usuarios regulares
+                const usersLink = document.querySelector('.sidebar-link[onclick*="loadContent(\'usuarios\')"]');
+                if (usersLink) {
+                    usersLink.style.display = 'none';
+                    console.log('Sección Usuarios oculta para usuario regular');
+                }
+
+                // También ocultar botón de gestionar usuarios en dashboard
+                const manageUsersBtn = document.getElementById('manageUsersBtn');
+                if (manageUsersBtn) {
+                    manageUsersBtn.style.display = 'none';
+                    console.log('Botón Gestionar Usuarios oculto para usuario regular');
+                }
+            } else {
+                console.log('Usuario administrador - todas las opciones visibles');
+            }
+        }
+
+        // ============================================
+        // VISUALIZACIÓN DE HORARIOS GUARDADOS
+        // ============================================
+
+        // Función principal para mostrar horarios guardados estructurados por edificio
+        function mostrarHorariosGuardados() {
+            const datos = cargarDatosAsignacion();
+            if (!datos || !datos.asignaciones || datos.asignaciones.length === 0) {
+                Swal.fire({
+                    title: 'Sin Datos Guardados',
+                    text: 'No hay horarios guardados para mostrar. Procesa primero los horarios.',
+                    icon: 'warning',
+                    confirmButtonText: 'Entendido'
+                });
+                return;
+            }
+
+            // Organizar asignaciones por edificio, piso, salón, día y hora
+            const horariosPorEdificio = {};
+            
+            datos.asignaciones.forEach(asignacion => {
+                if (!asignacion.clase || !asignacion.salon) return;
+
+                const edificio = asignacion.clase.edificioActual || asignacion.salon.edificio;
+                const piso = asignacion.salon.piso;
+                const salonId = asignacion.salon.id;
+                const dia = asignacion.clase.diaSemana;
+                const horaInicio = asignacion.clase.horaInicio;
+                const horaFin = asignacion.clase.horaFin;
+                const materia = asignacion.clase.nombreAsignatura;
+                const grupo = asignacion.clase.grupoId;
+                const maestro = asignacion.clase.maestro || 'No especificado';
+
+                // Crear estructura anidada
+                if (!horariosPorEdificio[edificio]) {
+                    horariosPorEdificio[edificio] = {
+                        nombre: `Edificio ${edificio}`,
+                        pisos: {}
+                    };
+                }
+
+                const edificioData = horariosPorEdificio[edificio];
+                const pisoKey = `Piso ${piso}`;
+
+                if (!edificioData.pisos[pisoKey]) {
+                    edificioData.pisos[pisoKey] = {
+                        numero: piso,
+                        salones: {}
+                    };
+                }
+
+                const pisoData = edificioData.pisos[pisoKey];
+
+                if (!pisoData.salones[salonId]) {
+                    pisoData.salones[salonId] = {
+                        id: salonId,
+                        capacidad: asignacion.salon.capacidad,
+                        accesible: asignacion.salon.accesible,
+                        dias: {}
+                    };
+                }
+
+                const salonData = pisoData.salones[salonId];
+
+                if (!salonData.dias[dia]) {
+                    salonData.dias[dia] = [];
+                }
+
+                salonData.dias[dia].push({
+                    horaInicio,
+                    horaFin,
+                    materia,
+                    grupo,
+                    maestro
+                });
+            });
+
+            // Generar HTML estructurado
+            let contenidoHTML = `<div style="max-height: 60vh; overflow-y: auto; padding-right: 10px;">`;
+            
+            const diasOrden = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+            
+            for (const [edificioKey, edificioData] of Object.entries(horariosPorEdificio)) {
+                contenidoHTML += `
+                    <div style="background: rgba(76, 175, 80, 0.1); border: 1px solid var(--verde-medio); border-radius: 10px; padding: 20px; margin-bottom: 20px;">
+                        <h3 style="color: var(--verde-claro); margin: 0 0 15px 0; display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-building"></i>
+                            ${edificioData.nombre}
+                        </h3>
+                `;
+
+                for (const [pisoKey, pisoData] of Object.entries(edificioData.pisos)) {
+                    contenidoHTML += `
+                        <div style="margin-left: 15px; margin-bottom: 15px;">
+                            <h4 style="color: var(--amarillo-claro); margin: 0 0 10px 0;">${pisoKey}</h4>
+                    `;
+
+                    for (const [salonId, salonInfo] of Object.entries(pisoData.salones)) {
+                        contenidoHTML += `
+                            <div style="background: rgba(0, 0, 0, 0.3); border-radius: 8px; padding: 15px; margin-bottom: 10px; margin-left: 10px;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                    <strong style="color: var(--blanco);">${salonId}</strong>
+                                    <span style="color: var(--gris-texto); font-size: 12px;">
+                                        Cap: ${salonInfo.capacidad}${salonInfo.accesible ? ' ♿ Accesible' : ''}
+                                    </span>
+                                </div>
+                                <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;">
+                        `;
+
+                        diasOrden.forEach(dia => {
+                            const clasesDia = salonInfo.dias[dia] || [];
+                            contenidoHTML += `
+                                <div style="background: rgba(0, 0, 0, 0.4); border-radius: 6px; padding: 10px; min-height: 80px;">
+                                    <div style="color: var(--verde-claro); font-size: 11px; font-weight: 600; text-align: center; margin-bottom: 5px;">
+                                        ${dia.substring(0, 3)}
+                                    </div>
+                            `;
+
+                            if (clasesDia.length > 0) {
+                                clasesDia.forEach(clase => {
+                                    contenidoHTML += `
+                                        <div style="background: rgba(76, 175, 80, 0.2); border: 1px solid var(--verde-medio); border-radius: 4px; padding: 6px; margin-bottom: 4px; cursor: pointer; transition: transform 0.2s;"
+                                             onmouseover="this.style.transform='scale(1.02)'" 
+                                             onmouseout="this.style.transform='scale(1)'">
+                                            <div style="font-size: 10px; font-weight: 600; color: var(--verde-claro); margin-bottom: 2px;">
+                                                ${clase.horaInicio}-${clase.horaFin}
+                                            </div>
+                                            <div style="font-size: 9px; color: var(--amarillo-claro); margin-bottom: 2px;">
+                                                ${clase.materia}
+                                            </div>
+                                            <div style="font-size: 8px; color: var(--gris-texto);">
+                                                ${clase.grupo} | ${clase.maestro}
+                                            </div>
+                                        </div>
+                                    `;
+                                });
+                            } else {
+                                contenidoHTML += `
+                                    <div style="text-align: center; color: rgba(255,255,255,0.15); font-size: 11px; padding: 15px 0;">
+                                        -
+                                    </div>
+                                `;
+                            }
+
+                            contenidoHTML += `</div>`;
+                        });
+
+                        contenidoHTML += `</div></div>`;
+                    }
+
+                    contenidoHTML += `</div>`;
+                }
+
+                contenidoHTML += `</div>`;
+            }
+
+            contenidoHTML += `</div>`;
+
+            // Agregar información del timestamp
+            const fechaGuardado = new Date(datos.timestamp).toLocaleString('es-MX', {
+                year: 'numeric', month: 'long', day: 'numeric',
+                hour: '2-digit', minute: '2-digit'
+            });
+            
+            contenidoHTML += `
+                <div style="margin-top: 20px; padding: 15px; background: rgba(0, 0, 0, 0.3); border-radius: 8px;">
+                    <p style="margin: 0; color: var(--gris-texto); font-size: 12px;">
+                        <i class="fas fa-clock"></i> Datos guardados el: ${fechaGuardado}
+                    </p>
+                    <p style="margin: 5px 0 0 0; color: var(--gris-texto); font-size: 12px;">
+                        <i class="fas fa-list"></i> Total de asignaciones: ${datos.asignaciones.length}
+                    </p>
+                </div>
+            `;
+
+            // Mostrar modal con SweetAlert2
+            Swal.fire({
+                title: '📅 Horarios Guardados por Edificio',
+                html: contenidoHTML,
+                icon: 'info',
+                width: '90%',
+                maxWidth: '1000px',
+                confirmButtonText: '<i class="fas fa-sync-alt"></i> Restaurar Visualización',
+                confirmButtonColor: '#4CAF50',
+                showCancelButton: true,
+                cancelButtonText: '<i class="fas fa-times"></i> Cerrar',
+                cancelButtonColor: '#757575',
+                footer: '<small style="color: var(--gris-texto);">Haz clic en una clase para ver detalles</small>'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    restaurarVisualizacionCompleta();
+                }
+            });
+        }
+
+        // Función para cerrar modal de horarios guardados
+        function cerrarHorariosGuardados() {
+            // Esta función se mantiene por compatibilidad, el modal se cierra automáticamente con Swal
+            console.log('Modal de horarios guardados cerrado');
+        }
+
+        // Función para restaurar visualización completa desde datos guardados
+        function restaurarVisualizacionCompleta() {
+            Swal.fire({
+                title: 'Restaurar Visualización',
+                text: 'Esto restaurará toda la información guardada y te llevará a la sección de asignación. ¿Deseas continuar?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#4CAF50',
+                cancelButtonColor: '#757575',
+                confirmButtonText: 'Sí, restaurar',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Ir a la sección de asignación
+                    loadContent('asignacion');
+                    
+                    // Restaurar visualización después de cargar
+                    setTimeout(() => {
+                        if (hayDatosGuardados()) {
+                            restaurarVisualizacionDesdeGuardados();
+                            showNotification('Visualización restaurada exitosamente desde datos guardados', 'success');
+                        }
+                    }, 500);
+                }
+            });
+        }
+
+        // ============================================
+        // EXPONER FUNCIONES GLOBALMENTE
+        // ============================================
+
+        // Funciones principales
+        window.loadContent = loadContent;
+        window.loadHomeContent = loadHomeContent;
+        window.loadBuildingsContent = loadBuildingsContent;
+        window.loadUsersContent = loadUsersContent;
+        window.loadAsignacionContent = loadAsignacionContent;
+        window.loadSettingsContent = loadSettingsContent;
+        window.initializePage = initializePage;
+        window.applyUserPermissions = applyUserPermissions;
+
+        // Funciones de edificios y salones
+        window.toggleFloor = toggleFloor;
+        window.showSalonDetails = showSalonDetails;
+        window.searchSalons = searchSalons;
+        window.filterByStatus = filterByStatus;
+        window.showReports = showReports;
+        window.closeModal = closeModal;
+        window.loadBuildings = loadBuildings;
+        window.loadUsersList = loadUsersList;
+        window.loadStatistics = loadStatistics;
+        window.testDatabase = testDatabase;
+        window.showFloorModal = showFloorModal;
+        window.closeFloorModal = closeFloorModal;
+        window.showAllSalons = showAllSalons;
+        window.closeSalonModal = closeSalonModal;
+        window.isTimeInRange = isTimeInRange;
+
+        // Funciones de gestión de usuarios
+        window.showAddUserForm = showAddUserForm;
+        window.agregarUsuario = agregarUsuario;
+        window.editUser = editUser;
+        window.resetUserPassword = resetUserPassword;
+        window.deactivateUser = deactivateUser;
+        window.activateUser = activateUser;
+
+        // Funciones del sistema de asignación
+        window.iniciarProcesamiento = iniciarProcesamiento;
+        window.showTab = showTab;
+        window.manejarArchivos = manejarArchivos;
+        window.mostrarModalGruposPrioritarios = mostrarModalGruposPrioritarios;
+        window.toggleGrupoPrioritario = toggleGrupoPrioritario;
+        window.actualizarTagsPrioritarios = actualizarTagsPrioritarios;
+        window.removerGrupoPrioritario = removerGrupoPrioritario;
+        window.filterGroups = filterGroups;
+        window.closePriorityModal = closePriorityModal;
+        window.savePriorityGroupsAndProcess = savePriorityGroupsAndProcess;
+        window.leerArchivo = leerArchivo;
+        window.parsearCSV = parsearCSV;
+        window.mostrarResultados = mostrarResultados;
+        window.generarMatrizSemanal = generarMatrizSemanal;
+        window.inicializarSistemaAsignacion = inicializarSistemaAsignacion;
+        window.reiniciarVisualizador = reiniciarVisualizador;
+        window.restaurarVisualizacionDesdeGuardados = restaurarVisualizacionDesdeGuardados;
+        window.mostrarHorariosGuardados = mostrarHorariosGuardados;
+        window.cerrarHorariosGuardados = cerrarHorariosGuardados;
+        window.restaurarVisualizacionCompleta = restaurarVisualizacionCompleta;
+        window.guardarDatosAsignacion = guardarDatosAsignacion;
+        window.cargarDatosAsignacion = cargarDatosAsignacion;
+        window.hayDatosGuardados = hayDatosGuardados;
+        window.limpiarDatosGuardados = limpiarDatosGuardados;
+    </script>
+</body>
+</html>
